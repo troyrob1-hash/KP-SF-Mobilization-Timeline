@@ -8,152 +8,259 @@
 <style>
   :root {
     --kp-blue:#367ca8; --kp-dark:#1d4d6e; --kp-light:#e8f3f9;
-    --bg:#f4f7fa; --surface:#ffffff; --surface2:#f0f5f9; --border:#d0dfe9;
+    --bg:#f4f7fa; --surface:#fff; --surface2:#f0f5f9; --border:#d0dfe9;
     --text:#1a2e3d; --muted:#5a7a90;
     --green:#2e7d4f; --green-bg:#eaf5ee; --green-border:#a8d5b8;
     --yellow:#b07a10; --yellow-bg:#fef8ec; --yellow-border:#f0d08a;
     --grey-bg:#f4f7fa; --grey-border:#d0dfe9;
   }
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:var(--bg); color:var(--text); font-family:'IBM Plex Sans',sans-serif; min-height:100vh; }
-  .top-bar { height:4px; background:linear-gradient(90deg,#1d4d6e,#367ca8,#4fa3d4,#367ca8,#1d4d6e); }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;min-height:100vh;}
+  .top-bar{height:4px;background:linear-gradient(90deg,#1d4d6e,#367ca8,#4fa3d4,#367ca8,#1d4d6e);}
 
-  header { background:var(--surface); border-bottom:1px solid var(--border); padding:0 2.5rem; display:flex; justify-content:space-between; align-items:center; height:72px; position:sticky; top:0; z-index:200; box-shadow:0 1px 8px rgba(54,124,168,0.08); }
-  .brand { display:flex; align-items:center; gap:1.25rem; }
-  .brand-logo { height:38px; }
-  .brand-divider { width:1px; height:34px; background:var(--border); }
-  .brand-text h1 { font-family:'Merriweather',serif; font-size:0.95rem; font-weight:700; color:var(--kp-dark); }
-  .brand-text p { font-size:0.68rem; color:var(--muted); margin-top:0.15rem; }
-  .live-dot { display:inline-block; width:7px; height:7px; background:#4fc3f7; border-radius:50%; margin-right:0.4rem; animation:blink 2s infinite; }
-  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
-  .header-right { display:flex; align-items:center; gap:2rem; }
-  .header-meta { font-size:0.68rem; color:var(--muted); text-align:right; line-height:1.7; }
-  .header-meta strong { color:var(--text); font-weight:600; font-size:0.78rem; }
-  .go-live-chip { background:var(--kp-blue); color:white; padding:0.45rem 1.1rem; font-size:0.7rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; border-radius:2px; }
+  /* SYNC BAR */
+  #sync-bar{background:var(--kp-dark);color:rgba(255,255,255,.75);font-size:.62rem;padding:.3rem 2.5rem;display:flex;align-items:center;gap:.6rem;letter-spacing:.04em;}
+  .sync-dot{width:6px;height:6px;border-radius:50%;background:#4fc3f7;flex-shrink:0;animation:blink 2s infinite;}
+  .sync-dot.error{background:#ef9a9a;animation:none;}
+  .sync-dot.updating{background:#fff176;}
+  #sync-msg{flex:1;}
+  #sync-last{opacity:.5;}
 
-  .tab-nav { background:var(--surface); border-bottom:1px solid var(--border); padding:0 2.5rem; display:flex; position:sticky; top:72px; z-index:100; box-shadow:0 1px 4px rgba(54,124,168,0.04); overflow-x:auto; }
-  .tab-btn { padding:1rem 1.4rem; font-family:'IBM Plex Sans',sans-serif; font-size:0.78rem; font-weight:500; color:var(--muted); background:none; border:none; border-bottom:3px solid transparent; cursor:pointer; transition:all 0.2s; white-space:nowrap; }
-  .tab-btn:hover { color:var(--kp-blue); }
-  .tab-btn.active { color:var(--kp-dark); border-bottom-color:var(--kp-blue); font-weight:600; }
+  /* TOAST */
+  #toast-container{position:fixed;bottom:1.5rem;right:1.5rem;display:flex;flex-direction:column;gap:.5rem;z-index:9999;pointer-events:none;}
+  .toast{background:var(--kp-dark);color:#fff;padding:.65rem 1rem;border-radius:4px;font-size:.72rem;max-width:300px;box-shadow:0 4px 16px rgba(0,0,0,.25);animation:toastIn .25s ease;border-left:3px solid var(--kp-blue);}
+  .toast.green{border-left-color:var(--green);}
+  .toast.yellow{border-left-color:#e69c2a;}
+  @keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
-  .tab-panel { display:none; }
-  .tab-panel.active { display:block; }
-  main { padding:2rem 2.5rem; max-width:1200px; margin:0 auto; }
+  /* HEADER */
+  header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 2.5rem;display:flex;justify-content:space-between;align-items:center;height:72px;position:sticky;top:0;z-index:200;box-shadow:0 1px 8px rgba(54,124,168,.08);}
+  .brand{display:flex;align-items:center;gap:1.25rem;}
+  .brand-logo{height:38px;}
+  .brand-divider{width:1px;height:34px;background:var(--border);}
+  .brand-text h1{font-family:'Merriweather',serif;font-size:.95rem;font-weight:700;color:var(--kp-dark);}
+  .brand-text p{font-size:.68rem;color:var(--muted);margin-top:.15rem;}
+  .live-dot{display:inline-block;width:7px;height:7px;background:#4fc3f7;border-radius:50%;margin-right:.4rem;animation:blink 2s infinite;}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+  .header-right{display:flex;align-items:center;gap:2rem;}
+  .header-meta{font-size:.68rem;color:var(--muted);text-align:right;line-height:1.7;}
+  .header-meta strong{color:var(--text);font-weight:600;font-size:.78rem;}
+  .go-live-chip{background:var(--kp-blue);color:#fff;padding:.45rem 1.1rem;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-radius:2px;}
 
-  .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:2rem; }
-  .stat-card { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:1.25rem 1.5rem; position:relative; overflow:hidden; box-shadow:0 1px 4px rgba(54,124,168,0.06); }
-  .stat-card::after { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:4px 4px 0 0; }
-  .stat-card.c1::after { background:var(--kp-blue); } .stat-card.c2::after { background:var(--green); } .stat-card.c3::after { background:#e69c2a; } .stat-card.c4::after { background:var(--kp-dark); }
-  .stat-label { font-size:0.62rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--muted); font-weight:500; margin-bottom:0.5rem; }
-  .stat-value { font-family:'Merriweather',serif; font-size:2.2rem; font-weight:700; line-height:1; }
-  .stat-sub { font-size:0.65rem; color:var(--muted); margin-top:0.4rem; }
-  .progress-bar { margin-top:0.9rem; height:4px; background:var(--border); border-radius:3px; overflow:hidden; }
-  .progress-fill { height:100%; border-radius:3px; background:var(--kp-blue); animation:grow 1.4s 0.3s ease both; transform-origin:left; }
-  @keyframes grow { from { width:0% !important; } }
+  /* TABS */
+  .tab-nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 2.5rem;display:flex;position:sticky;top:72px;z-index:100;box-shadow:0 1px 4px rgba(54,124,168,.04);overflow-x:auto;}
+  .tab-btn{padding:1rem 1.4rem;font-family:'IBM Plex Sans',sans-serif;font-size:.78rem;font-weight:500;color:var(--muted);background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;transition:all .2s;white-space:nowrap;}
+  .tab-btn:hover{color:var(--kp-blue);}
+  .tab-btn.active{color:var(--kp-dark);border-bottom-color:var(--kp-blue);font-weight:600;}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+  main{padding:2rem 2.5rem;max-width:1200px;margin:0 auto;}
 
-  .section-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:0.75rem; }
-  .section-title { font-family:'Merriweather',serif; font-size:1.15rem; font-style:italic; color:var(--kp-dark); }
-  .filters { display:flex; gap:0.4rem; flex-wrap:wrap; }
-  .filter-btn { padding:0.38rem 1rem; background:var(--surface); border:1px solid var(--border); color:var(--muted); font-family:'IBM Plex Sans',sans-serif; font-size:0.68rem; font-weight:500; cursor:pointer; border-radius:2px; transition:all 0.18s; }
-  .filter-btn:hover { border-color:var(--kp-blue); color:var(--kp-blue); }
-  .filter-btn.active { background:var(--kp-blue); color:white; border-color:var(--kp-blue); }
+  /* STATS */
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:1.25rem 1.5rem;position:relative;overflow:hidden;box-shadow:0 1px 4px rgba(54,124,168,.06);}
+  .stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:4px 4px 0 0;}
+  .stat-card.c1::after{background:var(--kp-blue)}.stat-card.c2::after{background:var(--green)}.stat-card.c3::after{background:#e69c2a}.stat-card.c4::after{background:var(--kp-dark)}
+  .stat-label{font-size:.62rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:500;margin-bottom:.5rem;}
+  .stat-value{font-family:'Merriweather',serif;font-size:2.2rem;font-weight:700;line-height:1;}
+  .stat-sub{font-size:.65rem;color:var(--muted);margin-top:.4rem;}
+  .progress-bar{margin-top:.9rem;height:4px;background:var(--border);border-radius:3px;overflow:hidden;}
+  .progress-fill{height:100%;border-radius:3px;background:var(--kp-blue);animation:grow 1.4s .3s ease both;transform-origin:left;}
+  @keyframes grow{from{width:0%!important}}
 
-  .phase-group { background:var(--surface); border:1px solid var(--border); border-radius:4px; margin-bottom:0.75rem; overflow:hidden; box-shadow:0 1px 3px rgba(54,124,168,0.05); animation:fadeUp 0.4s ease both; }
-  @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
-  .phase-header { display:flex; align-items:center; gap:1rem; padding:1rem 1.25rem; cursor:pointer; user-select:none; transition:background 0.15s; border-left:4px solid var(--border); }
-  .phase-header:hover { background:var(--surface2); }
-  .phase-tag { font-size:0.6rem; text-transform:uppercase; letter-spacing:0.12em; font-weight:600; min-width:4.5rem; }
-  .phase-name { flex:1; font-size:0.85rem; font-weight:600; }
-  .phase-pct { font-size:0.68rem; color:var(--muted); min-width:3.5rem; text-align:right; }
-  .mini-track { width:70px; height:4px; background:var(--border); border-radius:3px; overflow:hidden; }
-  .mini-fill { height:100%; border-radius:3px; }
-  .ph-toggle { font-size:0.65rem; color:var(--muted); transition:transform 0.3s; margin-left:0.5rem; }
-  .ph-toggle.open { transform:rotate(90deg); }
-  .task-table { display:none; border-top:1px solid var(--border); }
-  .task-table.open { display:block; }
-  .task-hdr { display:grid; grid-template-columns:24px 1fr 130px 160px 115px; gap:1rem; padding:0.6rem 1.25rem; background:var(--surface2); font-size:0.6rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); font-weight:600; border-bottom:1px solid var(--border); }
-  .task-row { display:grid; grid-template-columns:24px 1fr 130px 160px 115px; gap:1rem; padding:0.8rem 1.25rem; border-bottom:1px solid rgba(208,223,233,0.6); align-items:start; transition:background 0.12s; }
-  .task-row:hover { background:var(--surface2); }
-  .task-row:last-child { border-bottom:none; }
-  .t-icon { width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.6rem; flex-shrink:0; margin-top:0.1rem; }
-  .ic { background:var(--green-bg); color:var(--green); border:1.5px solid var(--green-border); }
-  .ip { background:var(--yellow-bg); color:var(--yellow); border:1.5px solid var(--yellow-border); }
-  .ins { background:var(--grey-bg); color:var(--muted); border:1.5px solid var(--grey-border); }
-  .t-name { font-size:0.8rem; font-weight:500; line-height:1.4; }
-  .t-note { font-size:0.65rem; color:var(--kp-blue); margin-top:0.2rem; font-style:italic; }
-  .t-date, .t-owner { font-size:0.72rem; color:var(--muted); padding-top:0.1rem; }
-  .pill { display:inline-block; padding:0.22rem 0.65rem; font-size:0.6rem; font-weight:600; text-transform:uppercase; letter-spacing:0.07em; border:1px solid; border-radius:2px; white-space:nowrap; }
-  .p-done { color:var(--green); border-color:var(--green-border); background:var(--green-bg); }
-  .p-ip { color:var(--yellow); border-color:var(--yellow-border); background:var(--yellow-bg); }
-  .p-ns { color:var(--muted); border-color:var(--grey-border); background:var(--grey-bg); }
+  /* SECTION HEADER */
+  .section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem;}
+  .section-title{font-family:'Merriweather',serif;font-size:1.15rem;font-style:italic;color:var(--kp-dark);}
+  .filters{display:flex;gap:.4rem;flex-wrap:wrap;}
+  .filter-btn{padding:.38rem 1rem;background:var(--surface);border:1px solid var(--border);color:var(--muted);font-family:'IBM Plex Sans',sans-serif;font-size:.68rem;font-weight:500;cursor:pointer;border-radius:2px;transition:all .18s;}
+  .filter-btn:hover{border-color:var(--kp-blue);color:var(--kp-blue);}
+  .filter-btn.active{background:var(--kp-blue);color:#fff;border-color:var(--kp-blue);}
 
-  .tl-wrap { margin-top:2.5rem; }
-  .tl-box { background:var(--surface); border:1px solid var(--border); border-radius:4px; overflow-x:auto; }
-  .tl-ghdr { display:grid; grid-template-columns:170px repeat(10,1fr); border-bottom:1px solid var(--border); background:var(--kp-dark); min-width:700px; }
-  .tl-gh { padding:0.65rem 0.4rem; font-size:0.6rem; text-transform:uppercase; letter-spacing:0.1em; text-align:center; color:rgba(255,255,255,0.6); border-right:1px solid rgba(255,255,255,0.1); }
-  .tl-gh:first-child { text-align:left; padding-left:1rem; color:rgba(255,255,255,0.9); }
-  .tl-gh.now { color:white; font-weight:600; }
-  .tl-grow { display:grid; grid-template-columns:170px repeat(10,1fr); border-bottom:1px solid rgba(208,223,233,0.5); min-height:38px; align-items:center; min-width:700px; }
-  .tl-grow:last-child { border-bottom:none; }
-  .tl-grow:hover { background:var(--surface2); }
-  .tl-glbl { padding:0.5rem 0.75rem; font-size:0.72rem; font-weight:600; border-right:1px solid var(--border); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .tl-gc { height:38px; border-right:1px solid rgba(208,223,233,0.4); position:relative; }
-  .tl-gc.now { background:rgba(54,124,168,0.05); }
-  .tl-bar { position:absolute; top:50%; transform:translateY(-50%); height:13px; border-radius:2px; }
-  .tl-today { position:absolute; top:0; bottom:0; left:50%; width:2px; background:var(--kp-blue); opacity:0.6; }
-  .legend { display:flex; gap:1.5rem; margin-top:1rem; font-size:0.65rem; color:var(--muted); }
-  .li { display:flex; align-items:center; gap:0.4rem; }
-  .ls { width:14px; height:8px; border-radius:2px; }
+  /* PHASE GROUPS */
+  .phase-group{background:var(--surface);border:1px solid var(--border);border-radius:4px;margin-bottom:.75rem;overflow:hidden;box-shadow:0 1px 3px rgba(54,124,168,.05);animation:fadeUp .4s ease both;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .phase-header{display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem;cursor:pointer;user-select:none;transition:background .15s;border-left:4px solid var(--border);}
+  .phase-header:hover{background:var(--surface2);}
+  .phase-tag{font-size:.6rem;text-transform:uppercase;letter-spacing:.12em;font-weight:600;min-width:4.5rem;}
+  .phase-name{flex:1;font-size:.85rem;font-weight:600;}
+  .phase-pct{font-size:.68rem;color:var(--muted);min-width:3.5rem;text-align:right;}
+  .mini-track{width:70px;height:4px;background:var(--border);border-radius:3px;overflow:hidden;}
+  .mini-fill{height:100%;border-radius:3px;}
+  .phase-views{display:flex;align-items:center;gap:.3rem;font-size:.6rem;color:var(--muted);background:var(--surface2);border:1px solid var(--border);padding:.15rem .5rem;border-radius:10px;min-width:3rem;justify-content:center;transition:all .3s;}
+  .phase-views.hot{color:var(--kp-blue);border-color:#a8d4ee;background:var(--kp-light);}
+  .phase-views.very-hot{color:var(--green);border-color:var(--green-border);background:var(--green-bg);}
+  .ph-toggle{font-size:.65rem;color:var(--muted);transition:transform .3s;margin-left:.25rem;}
+  .ph-toggle.open{transform:rotate(90deg);}
+  .task-table{display:none;border-top:1px solid var(--border);}
+  .task-table.open{display:block;}
+  .task-hdr{display:grid;grid-template-columns:24px 1fr 130px 160px 120px;gap:1rem;padding:.6rem 1.25rem;background:var(--surface2);font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);}
+  .task-row{display:grid;grid-template-columns:24px 1fr 130px 160px 120px;gap:1rem;padding:.8rem 1.25rem;border-bottom:1px solid rgba(208,223,233,.6);align-items:start;transition:background .12s;}
+  .task-row:hover{background:var(--surface2);}
+  .task-row:last-child{border-bottom:none;}
+  .t-icon{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;flex-shrink:0;margin-top:.1rem;}
+  .ic{background:var(--green-bg);color:var(--green);border:1.5px solid var(--green-border);}
+  .ip{background:var(--yellow-bg);color:var(--yellow);border:1.5px solid var(--yellow-border);}
+  .ins{background:var(--grey-bg);color:var(--muted);border:1.5px solid var(--grey-border);}
+  .t-name{font-size:.8rem;font-weight:500;line-height:1.4;}
+  .t-note{font-size:.65rem;color:var(--kp-blue);margin-top:.2rem;font-style:italic;}
+  .t-date,.t-owner{font-size:.72rem;color:var(--muted);padding-top:.1rem;}
+  .pill{display:inline-block;padding:.22rem .65rem;font-size:.6rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;border:1px solid;border-radius:2px;white-space:nowrap;}
+  .p-done{color:var(--green);border-color:var(--green-border);background:var(--green-bg);}
+  .p-ip{color:var(--yellow);border-color:var(--yellow-border);background:var(--yellow-bg);}
+  .p-ns{color:var(--muted);border-color:var(--grey-border);background:var(--grey-bg);}
 
-  .cl-sec { background:var(--surface); border:1px solid var(--border); border-radius:4px; margin-bottom:0.75rem; overflow:hidden; animation:fadeUp 0.4s ease both; }
-  .cl-shdr { display:flex; align-items:center; gap:1rem; padding:0.9rem 1.25rem; background:var(--surface2); cursor:pointer; user-select:none; border-left:4px solid var(--kp-blue); transition:background 0.15s; }
-  .cl-shdr:hover { background:var(--kp-light); }
-  .cl-sname { flex:1; font-size:0.85rem; font-weight:600; }
-  .cl-scnt { font-size:0.68rem; color:var(--muted); }
-  .cl-stk { width:70px; height:4px; background:var(--border); border-radius:3px; overflow:hidden; }
-  .cl-sfill { height:100%; background:var(--kp-blue); border-radius:3px; }
-  .cl-tog { font-size:0.65rem; color:var(--muted); transition:transform 0.3s; margin-left:0.5rem; }
-  .cl-tog.open { transform:rotate(90deg); }
-  .cl-body { display:none; border-top:1px solid var(--border); }
-  .cl-body.open { display:block; }
-  .cl-ihdr { display:grid; grid-template-columns:28px 1fr 140px 100px 100px; gap:1rem; padding:0.55rem 1.25rem; background:var(--surface2); font-size:0.6rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); font-weight:600; border-bottom:1px solid var(--border); }
-  .cl-item { display:grid; grid-template-columns:28px 1fr 140px 100px 100px; gap:1rem; padding:0.75rem 1.25rem; border-bottom:1px solid rgba(208,223,233,0.5); align-items:center; cursor:pointer; transition:background 0.12s; }
-  .cl-item:hover { background:var(--surface2); }
-  .cl-item:last-child { border-bottom:none; }
-  .cl-cb { width:20px; height:20px; border-radius:3px; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:0.7rem; flex-shrink:0; transition:all 0.2s; }
-  .cl-cb.chk { background:var(--green); border-color:var(--green); color:white; }
-  .cl-iname { font-size:0.8rem; font-weight:500; }
-  .cl-iname.done { text-decoration:line-through; color:var(--muted); }
-  .cl-iown, .cl-idue { font-size:0.72rem; color:var(--muted); }
+  /* ── INLINE EDITING ── */
+  .editable{
+    cursor:pointer;border-radius:3px;padding:1px 4px;margin:-1px -4px;
+    transition:background .15s;position:relative;
+  }
+  .editable:hover{background:var(--kp-light);outline:1px dashed var(--kp-blue);}
+  .editable:hover::after{
+    content:'✏';font-size:.55rem;position:absolute;top:-6px;right:-4px;
+    background:var(--kp-blue);color:#fff;border-radius:3px;padding:1px 3px;opacity:.85;
+  }
+  .edit-input{
+    font-family:'IBM Plex Sans',sans-serif;font-size:.78rem;padding:2px 6px;
+    border:2px solid var(--kp-blue);border-radius:3px;outline:none;
+    background:#fff;color:var(--text);width:100%;min-width:80px;
+  }
+  .edit-select{
+    font-family:'IBM Plex Sans',sans-serif;font-size:.72rem;padding:2px 4px;
+    border:2px solid var(--kp-blue);border-radius:3px;outline:none;
+    background:#fff;color:var(--text);cursor:pointer;
+  }
+  /* Status dropdown in pill style */
+  .status-wrap{display:inline-block;position:relative;}
+  .status-dropdown{
+    position:absolute;top:110%;left:0;z-index:500;
+    background:#fff;border:1px solid var(--border);border-radius:4px;
+    box-shadow:0 4px 16px rgba(0,0,0,.12);min-width:130px;overflow:hidden;
+    animation:toastIn .15s ease;
+  }
+  .status-option{padding:.45rem .8rem;font-size:.68rem;font-weight:600;cursor:pointer;transition:background .1s;}
+  .status-option:hover{background:var(--surface2);}
+  .status-option.s-done{color:var(--green);}
+  .status-option.s-ip{color:var(--yellow);}
+  .status-option.s-ns{color:var(--muted);}
 
-  .os-table { background:var(--surface); border:1px solid var(--border); border-radius:4px; overflow:hidden; }
-  .os-hdr { display:grid; grid-template-columns:1fr 80px 160px 130px 110px; gap:1rem; padding:0.7rem 1.25rem; background:var(--kp-dark); color:rgba(255,255,255,0.8); font-size:0.62rem; text-transform:uppercase; letter-spacing:0.1em; font-weight:600; }
-  .os-row { display:grid; grid-template-columns:1fr 80px 160px 130px 110px; gap:1rem; padding:0.85rem 1.25rem; border-bottom:1px solid rgba(208,223,233,0.6); align-items:center; transition:background 0.12s; cursor:pointer; }
-  .os-row:hover { background:var(--surface2); }
-  .os-row:last-child { border-bottom:none; }
-  .os-nm { font-size:0.8rem; font-weight:500; display:flex; align-items:center; gap:0.7rem; }
-  .os-qty { font-size:0.75rem; color:var(--muted); text-align:center; }
-  .os-own, .os-due { font-size:0.72rem; color:var(--muted); }
+  /* Flash for remote updates */
+  @keyframes flashUpdate{0%{background:rgba(54,124,168,.15)}100%{background:transparent}}
+  .just-updated{animation:flashUpdate 1.8s ease;}
 
-  footer { margin-top:3rem; padding:1.5rem 2.5rem; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:0.62rem; color:var(--muted); background:var(--surface); }
-  .footer-logo { height:22px; opacity:0.45; }
+  /* GANTT */
+  .tl-wrap{margin-top:2.5rem;}
+  .tl-box{background:var(--surface);border:1px solid var(--border);border-radius:4px;overflow-x:auto;}
+  .tl-ghdr{display:grid;grid-template-columns:170px repeat(10,1fr);border-bottom:1px solid var(--border);background:var(--kp-dark);min-width:700px;}
+  .tl-gh{padding:.65rem .4rem;font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;text-align:center;color:rgba(255,255,255,.6);border-right:1px solid rgba(255,255,255,.1);}
+  .tl-gh:first-child{text-align:left;padding-left:1rem;color:rgba(255,255,255,.9);}
+  .tl-gh.now{color:#fff;font-weight:600;}
+  .tl-grow{display:grid;grid-template-columns:170px repeat(10,1fr);border-bottom:1px solid rgba(208,223,233,.5);min-height:38px;align-items:center;min-width:700px;}
+  .tl-grow:last-child{border-bottom:none;}
+  .tl-grow:hover{background:var(--surface2);}
+  .tl-glbl{padding:.5rem .75rem;font-size:.72rem;font-weight:600;border-right:1px solid var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tl-gc{height:38px;border-right:1px solid rgba(208,223,233,.4);position:relative;}
+  .tl-gc.now{background:rgba(54,124,168,.05);}
+  .tl-bar{position:absolute;top:50%;transform:translateY(-50%);height:13px;border-radius:2px;}
+  .tl-today{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--kp-blue);opacity:.6;}
+  .legend{display:flex;gap:1.5rem;margin-top:1rem;font-size:.65rem;color:var(--muted);}
+  .li{display:flex;align-items:center;gap:.4rem;}
+  .ls{width:14px;height:8px;border-radius:2px;}
 
-  @media (max-width:768px) {
-    header, main, footer { padding:1rem 1.25rem; }
-    .stats-row { grid-template-columns:1fr 1fr; }
-    .header-right { display:none; }
-    .tab-nav { padding:0 1rem; }
-    .task-hdr, .task-row { grid-template-columns:24px 1fr 90px; }
-    .t-date, .t-owner { display:none; }
-    .cl-ihdr, .cl-item { grid-template-columns:28px 1fr 80px; }
-    .cl-iown, .cl-idue { display:none; }
-    .os-hdr, .os-row { grid-template-columns:1fr 60px 90px; }
-    .os-own, .os-due { display:none; }
+  /* CHECKLIST */
+  .cl-sec{background:var(--surface);border:1px solid var(--border);border-radius:4px;margin-bottom:.75rem;overflow:hidden;animation:fadeUp .4s ease both;}
+  .cl-shdr{display:flex;align-items:center;gap:1rem;padding:.9rem 1.25rem;background:var(--surface2);cursor:pointer;user-select:none;border-left:4px solid var(--kp-blue);transition:background .15s;}
+  .cl-shdr:hover{background:var(--kp-light);}
+  .cl-sname{flex:1;font-size:.85rem;font-weight:600;}
+  .cl-scnt{font-size:.68rem;color:var(--muted);}
+  .cl-stk{width:70px;height:4px;background:var(--border);border-radius:3px;overflow:hidden;}
+  .cl-sfill{height:100%;background:var(--kp-blue);border-radius:3px;}
+  .cl-tog{font-size:.65rem;color:var(--muted);transition:transform .3s;margin-left:.5rem;}
+  .cl-tog.open{transform:rotate(90deg);}
+  .cl-body{display:none;border-top:1px solid var(--border);}
+  .cl-body.open{display:block;}
+  .cl-ihdr{display:grid;grid-template-columns:28px 1fr 140px 100px 100px;gap:1rem;padding:.55rem 1.25rem;background:var(--surface2);font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);}
+  .cl-item{display:grid;grid-template-columns:28px 1fr 140px 100px 100px;gap:1rem;padding:.75rem 1.25rem;border-bottom:1px solid rgba(208,223,233,.5);align-items:center;transition:background .12s;}
+  .cl-item:hover{background:var(--surface2);}
+  .cl-item:last-child{border-bottom:none;}
+  .cl-cb{width:20px;height:20px;border-radius:3px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0;transition:all .2s;cursor:pointer;}
+  .cl-cb.chk{background:var(--green);border-color:var(--green);color:#fff;}
+  .cl-iname{font-size:.8rem;font-weight:500;}
+  .cl-iname.done{text-decoration:line-through;color:var(--muted);}
+  .cl-iown,.cl-idue{font-size:.72rem;color:var(--muted);}
+
+  /* OFFICE SUPPLIES */
+  .os-table{background:var(--surface);border:1px solid var(--border);border-radius:4px;overflow:hidden;}
+  .os-hdr{display:grid;grid-template-columns:1fr 80px 160px 130px 110px;gap:1rem;padding:.7rem 1.25rem;background:var(--kp-dark);color:rgba(255,255,255,.8);font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;}
+  .os-row{display:grid;grid-template-columns:1fr 80px 160px 130px 110px;gap:1rem;padding:.85rem 1.25rem;border-bottom:1px solid rgba(208,223,233,.6);align-items:center;transition:background .12s;}
+  .os-row:hover{background:var(--surface2);}
+  .os-row:last-child{border-bottom:none;}
+  .os-nm{font-size:.8rem;font-weight:500;display:flex;align-items:center;gap:.7rem;}
+  .os-qty,.os-own,.os-due{font-size:.72rem;color:var(--muted);}
+  .os-cb{width:20px;height:20px;border-radius:3px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0;transition:all .2s;cursor:pointer;}
+  .os-cb.chk{background:var(--green);border-color:var(--green);color:#fff;}
+
+  /* ANALYTICS */
+  .analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+  .analytics-card{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:1.5rem;box-shadow:0 1px 4px rgba(54,124,168,.06);}
+  .analytics-card h3{font-family:'Merriweather',serif;font-size:.9rem;font-style:italic;color:var(--kp-dark);margin-bottom:1.25rem;padding-bottom:.75rem;border-bottom:1px solid var(--border);}
+  .bar-chart{display:flex;flex-direction:column;gap:.6rem;}
+  .bar-row{display:flex;align-items:center;gap:.75rem;}
+  .bar-label{font-size:.7rem;color:var(--text);min-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bar-track{flex:1;height:18px;background:var(--surface2);border-radius:3px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:3px;background:var(--kp-blue);transition:width .6s ease;min-width:2px;}
+  .bar-count{font-size:.7rem;font-weight:600;color:var(--text);min-width:2rem;text-align:right;}
+  .bar-row.top-1 .bar-fill{background:var(--kp-dark);}
+  .bar-row.top-2 .bar-fill{background:var(--kp-blue);}
+  .bar-row.top-3 .bar-fill{background:#4fa3d4;}
+  .activity-feed{display:flex;flex-direction:column;gap:0;max-height:380px;overflow-y:auto;}
+  .activity-item{display:flex;align-items:flex-start;gap:.75rem;padding:.65rem 0;border-bottom:1px solid rgba(208,223,233,.5);animation:fadeUp .3s ease;}
+  .activity-item:last-child{border-bottom:none;}
+  .activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:.25rem;}
+  .activity-dot.view{background:var(--kp-blue);}
+  .activity-dot.check{background:var(--green);}
+  .activity-dot.uncheck{background:var(--muted);}
+  .activity-dot.supply{background:#e69c2a;}
+  .activity-dot.edit{background:#9c27b0;}
+  .activity-text{font-size:.72rem;color:var(--text);line-height:1.5;flex:1;}
+  .activity-time{font-size:.62rem;color:var(--muted);flex-shrink:0;margin-top:.2rem;white-space:nowrap;}
+  .empty-state{text-align:center;padding:3rem 1rem;color:var(--muted);font-size:.8rem;}
+  .empty-state .empty-icon{font-size:2rem;margin-bottom:.75rem;opacity:.4;}
+  .analytics-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;}
+  .summary-chip{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:1rem;text-align:center;}
+  .summary-chip-val{font-family:'Merriweather',serif;font-size:1.8rem;font-weight:700;color:var(--kp-dark);}
+  .summary-chip-lbl{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-top:.3rem;}
+
+  footer{margin-top:3rem;padding:1.5rem 2.5rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:.62rem;color:var(--muted);background:var(--surface);}
+  .footer-logo{height:22px;opacity:.45;}
+
+  @media(max-width:900px){.analytics-grid{grid-template-columns:1fr;}}
+  @media(max-width:768px){
+    header,main,footer{padding:1rem 1.25rem;}
+    #sync-bar{padding:.3rem 1.25rem;}
+    .stats-row{grid-template-columns:1fr 1fr;}
+    .header-right{display:none;}
+    .tab-nav{padding:0 1rem;}
+    .task-hdr,.task-row{grid-template-columns:24px 1fr 90px;}
+    .t-date,.t-owner{display:none;}
+    .cl-ihdr,.cl-item{grid-template-columns:28px 1fr 80px;}
+    .cl-iown,.cl-idue{display:none;}
+    .os-hdr,.os-row{grid-template-columns:1fr 60px 90px;}
+    .os-own,.os-due{display:none;}
+    .analytics-summary{grid-template-columns:1fr 1fr;}
   }
 </style>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 </head>
 <body>
 <div class="top-bar"></div>
+<div id="sync-bar">
+  <div class="sync-dot" id="sync-dot"></div>
+  <span id="sync-msg">Connecting...</span>
+  <span id="sync-last"></span>
+</div>
+
 <header>
   <div class="brand">
     <img class="brand-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAwIiBoZWlnaHQ9IjI1MDAiIHZpZXdCb3g9IjAgMCAxOTIuNzU2IDE5Mi43NTYiPjxnIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMCAwaDE5Mi43NTZ2MTkyLjc1NkgwVjB6Ii8+PHBhdGggZD0iTTQzLjYyMyA4My43NDNjLS41NzUtLjQ3OS0xLjI0Ni0uOTU4LTEuOTE3LTEuMTVsLTEuMTUgMjIuNTE5IDUuNTU4LTE1LjUyM2MuNTc1LTIuMzk3LS43NjYtNC40MDktMi40OTEtNS44NDZ6TTM0LjQyNCA4Mi40MDFsMy4yNTggMjIuNDIzIDMuMjU4LTIyLjQyM2MtMS45MTctLjY3LTQuNDA3LS43NjYtNi41MTYgMHpNMzEuNzQxIDgzLjc0M2MtMS44MjEgMS40MzgtMy4wNjYgMy40NS0yLjU4NyA1Ljc1bDUuNTU4IDE1LjUyMy0xLjA1NC0yMi40MjNjLS42NzEuMTkyLTEuNDM4LjY3MS0xLjkxNyAxLjE1ek0yMC40MzUgODUuODUxYzMuNzM3IDYuNTE2IDcuNTcgMTMuNjA2IDExLjIxMSAxOS44MzQtMS4yNDYtNS40NjEtMi41ODctMTQuNTY0LTQuNTAzLTE3LjE1Mi0yLjIwNS0zLjA2Ni02LjcwOC0yLjY4Mi02LjcwOC0yLjY4MnpNMTMuODIzIDg5LjEwOWwxNS4yMzUgMTcuNzI3LTkuMzktMjAuODg5Yy0yLjQ5MS4wOTUtNC42IDEuMzQyLTUuODQ1IDMuMTYyek00NS43MzEgOTMuOWwtMi40OTEgMTIuMTY4YzMuMjU4LTUuNjUyIDYuNTE2LTExLjIxIDkuNjc4LTE2Ljk1OS0zLjA2Ny4yODctNi4xMzMgMS40MzctNy4xODcgNC43OTF6TTUzLjc4IDg5LjEwOWwtOC4wNDkgMTguMDE0IDE0LjE4Mi0xNS40MjdjLTEuNjI5LTEuNzI1LTMuNzM4LTIuNDkxLTYuMTMzLTIuNTg3ek0xMS44MTEgOTcuMTU4YzQuOTgzIDMuODMyIDkuOTY1IDcuNzYyIDE0Ljk0OCAxMS41OTRMMTMuMzQ0IDg5Ljc4Yy0xLjI0NiAyLjEwOC0xLjYyOSA0LjU5OS0xLjUzMyA3LjM3OHpNNjEuNjM3IDkzLjlhNi4zMDggNi4zMDggMCAwIDAtMS4xNS0xLjYyOWwtMTIuMjY1IDE2LjY3MmE0MjQuMjEzIDQyNC4yMTMgMCAwIDAgMTQuMTgyLTExLjAyYy4wOTYtMS40MzctLjA5Ni0yLjg3My0uNzY3LTQuMDIzek0xMS45MDYgMTA0LjkybDEyLjkzNiA1LjkzOWMtNC4zMTItNC4zMTEtOC42MjQtOC40MzItMTIuOTM2LTEyLjY0OHY2LjcwOXpNNjIuNDA0IDEwNS4zMDNWOTkuMTdsLTEyLjI2NSAxMS45NzljNC4yMTYtMS45MTkgOC4wNDktMy44MzUgMTIuMjY1LTUuODQ2ek0xMS44MTEgMTEwLjg1OWMzLjkyOS44NjMgOC4yNDEgMS45MTggMTEuNzg2IDIuNjg0bC0xMS43ODYtNy43NjJ2NS4wNzh6TTYyLjQwNCAxMTEuMTQ4di00LjY5NWMtMy42NDEgMi4zOTUtNy40NzQgNC43OTEtMTAuODI4IDcuMTg2bDEwLjgyOC0yLjQ5MXpNMTEuODExIDExNi43MDVoMTEuNDk4bC0xMS40OTgtNC44ODd2NC44ODd6TTYyLjQwNCAxMTYuNzA1di00LjUwNGMtMy43MzcgMS42MjktNi45OTUgMi45NzEtMTAuNTQgNC41MDRoMTAuNTR6IiBmaWxsPSIjMzY3Y2E4Ii8+PHBhdGggZD0iTTU4LjQ3NSA4My4xNjhjLjE5MS02LjgwMy05Ljk2NS02Ljg5OS05Ljc3MyAwLS4wOTYgNi4zMjQgMTAuMDYxIDYuNjEyIDkuNzczIDB6TTI1LjggNzkuNjIzYy4yODgtNi44OTktMTAuMzQ5LTYuNjExLTkuOTY1IDAtLjM4MyA2Ljg5OSAxMC42MzYgNi45OTUgOS45NjUgMHpNMzcuNjgyIDgwLjk2NGM0LjAyNC4wOTYgNS41NTgtMi43NzkgNS42NTMtNS41NTguMTkyLTQuMjE2LTIuNDkxLTUuOTQxLTUuNjUzLTUuOTQxcy01LjY1MyAxLjgyMS01LjU1OCA1Ljk0MWMuMDk2IDIuMzAxIDEuMDU0IDUuNDYyIDUuNTU4IDUuNTU4ek05NS4zNjYgOTYuODcxaDIuMjA0Vjg0LjEyNmgtMi4yMDR2MTIuNzQ1ek05MS4xNSA5My4yMjlsMS4yNDYgMy42NDJoMi4yOTlsLTQuNDA4LTEyLjc0NWgtMi43NzhsLTMuNzM3IDEwLjgyOC0zLjY0MS00LjYgNC44ODctNi4yMjhIODIuNDNsLTQuNTA0IDYuMDM2di02LjAzNmgtMi4yMDR2MTIuNzQ1aDIuMjA0di02LjIyOWw0LjY5NSA2LjIyOWgyLjU4N2wxLjI0Ni0zLjY0Mmg0LjY5NnptLTIuMzk2LTcuMDkxbDEuODIgNS4yNzFoLTMuNTQ1bDEuNzI1LTUuMjcxek0xMTEuMzY3IDExMy4xNmwtMi4yMDMtOS4yOTVoLTMuOTN2MTIuODRoMi4yMDV2LTEwLjkyNGwyLjc3OSAxMC45MjRoMi4yOTlsMi43NzktMTAuOTI0djEwLjkyNGgyLjEwN3YtMTIuODRoLTMuNzM2bC0yLjMgOS4yOTV6TTEyMi45NjMgMTAzLjg2NWwtNC40MDggMTIuODRoMi4yMDNsMS4xNS0zLjczNmg0LjY5NWwxLjI0NiAzLjczNmgyLjI5OWwtNC40MDgtMTIuODRoLTIuNzc3em0tLjQ4MSA3LjM3OWwxLjcyNS01LjM2NyAxLjgyIDUuMzY3aC0zLjU0NXpNMTM5LjE1NiAxMTMuNzM0bC01LjA3OC05Ljg2OWgtMi45NzF2MTIuODRoMi4xMDd2LTkuNjc4bDUuMDc4IDkuNjc4aDIuOTcxdi0xMi44NGgtMi4xMDd2OS44Njl6TTE4MS4xMjUgMTE0Ljc4OWgtNS4yN3YtMy41NDVoMy44MzJ2LTEuOTE4aC0zLjgzMnYtMy41NDVoNC43OTF2LTEuOTE2aC02Ljk5NnYxMi44NGg3LjQ3NXYtMS45MTZ6TTE2MC45MDYgMTAzLjg2NWgtLjM4M3Y5Ljk2NWwtNS4wNzgtOS45NjVoLTIuOTcxdjEwLjkyNGgtNi43MDd2LTMuNTQ1aDMuOTI4di0xLjkxOGgtMy45Mjh2LTMuNTQ1aDQuNzkxdi0xLjkxNmgtNi45OTZ2MTIuODRoMTEuMDE5di05Ljc3M2w1LjA4IDkuNzczaDIuOTY5di0xMC45MjRoMy45M3YxMC45MjRoMi4yMDN2LTEwLjkyNGgzLjgzNGwtLjA5Ni0xLjkxNmgtMTEuNTk1ek0xMDIuMDcyIDExMC4yODVjLjY3Mi0uNjcgMS4yNDYtMS41MzMgMS4yNDYtMi43NzkgMC0xLjE1LS41NzQtMi4xMDctMS4yNDYtMi42ODItLjc2Ni0uNjcyLTEuODItLjk1OS0zLjczNi0uOTU5aC0zLjY0MXYxMC45MjRoLTYuODAzdi0zLjU0NWgzLjkyOXYtMS45MThoLTMuOTI5di0zLjU0NWg0Ljc5MXYtMS45MTZoLTYuOTk1djEyLjg0aDExLjIxMXYtNS40NjFoMS4wNTRjMS4wNTUgMS42MjkgMy4yNTggNS40NjEgMy4yNTggNS40NjFoMi41ODhsLTMuNDUxLTUuNjU0Yy43NjctLjA5NiAxLjI0Ni0uMzgzIDEuNzI0LS43NjZ6bS01LjE3My0uODYxdi0zLjY0M2gxLjgyYzEuNzI3IDAgMi4zOTYuNjcyIDIuMzk2IDEuNzI1IDAgMS4yNDYtLjY3IDEuOTE4LTIuMzk2IDEuOTE4aC0xLjgyek0xMTkuODk2IDkxLjUwNGgxLjE0OGMuOTU5IDEuNTMzIDMuMTYyIDUuMzY3IDMuMTYyIDUuMzY3aDIuNTg4bC0zLjQ0OS01LjU1OWMuNzY2LS4xOTEgMS4zNDItLjQ3OSAxLjcyNS0uODYyLjY3LS41NzUgMS4yNDYtMS41MzMgMS4yNDYtMi42ODMgMC0xLjI0NS0uNDgtMi4xMDgtMS4yNDYtMi42ODMtLjc2OC0uNjcxLTEuODItLjk1OC0zLjY0MS0uOTU4aC0zLjczOFY5NS4wNWgtNi44MDN2LTMuNjQxaDMuOTN2LTEuODIxaC0zLjkzdi0zLjY0MWg0Ljg4N3YtMS44MmgtNi45OTR2MTIuNzQ1aDExLjExNXYtNS4zNjh6bTAtMi4wMTJ2LTMuNTQ1aDEuOTE2YzEuNjI5IDAgMi4yOTkuNjcxIDIuMjk5IDEuODIgMCAxLjI0Ni0uNjcgMS44MjEtMi4yOTkgMS44MjFoLTEuOTE2di0uMDk2ek04My4xMDEgMTA0LjgyNGMtLjc2Ny0uNjcyLTEuODIxLS45NTktMy42NDItLjk1OWgtMy43Mzd2MTIuODRoMi4yMDR2LTUuMjdoMS41MzNjMS44MjEgMCAyLjg3NS0uMjg3IDMuNjQyLS45NTkuNjctLjY3IDEuMjQ1LTEuNjI5IDEuMjQ1LTIuODc1YTMuNjE2IDMuNjE2IDAgMCAwLTEuMjQ1LTIuNzc3em0tMy4zNTQgNC42OTZoLTEuODIxdi0zLjczOGgxLjgyMWMxLjcyNSAwIDIuMzk2Ljc2OCAyLjM5NiAxLjgyIDAgMS4xNS0uNzY3IDEuOTE4LTIuMzk2IDEuOTE4ek0xMDcuMzQ0IDkzLjIyOWMwLTEuODItMS4xNS0yLjk3LTMuMzU0LTMuODMzLTEuNzI1LS41NzUtMi41ODgtMS4wNTQtMi41ODgtMi4xMDggMC0uNzY3Ljc2OC0xLjYyOSAyLjM5Ni0xLjYyOSAxLjA1MyAwIDIuMjAzLjM4MyAyLjY4Mi42NzF2LTEuODIxYy0uNDc5LS4yODctMS42MjktLjU3NS0yLjY4Mi0uNTc1LTIuNzc5IDAtNC42IDEuNTMzLTQuNiAzLjU0NSAwIDEuOTE3IDEuNDM4IDIuOTcgMy41NDUgMy43MzcgMS42MjkuNTc1IDIuMzk1IDEuMTUgMi4zOTUgMi4yMDQgMCAxLjA1NC0uOTU3IDEuODIxLTIuNDkgMS44MjEtMS4xNSAwLTIuNjg0LS4zODQtMy40NDktLjk1OXYyLjAxMmMuNjcuMzgzIDIuMDEyLjc2OCAzLjM1NC43NjggMy4yNTggMCA0Ljc5MS0xLjgyIDQuNzkxLTMuODMzek0xODIuNjU4IDExNC4wMjFjMC0xLjI0NC45NTktMi4yMDMgMi4yMDMtMi4yMDMgMS4yNDYgMCAyLjIwNS45NTkgMi4yMDUgMi4yMDNhMi4xNyAyLjE3IDAgMCAxLTIuMjA1IDIuMjA1Yy0xLjI0NC4wMDEtMi4yMDMtLjk1OC0yLjIwMy0yLjIwNXptMi4yMDMgMi42ODRjMS40MzggMCAyLjY4NC0xLjE1IDIuNjg0LTIuNjg0cy0xLjI0Ni0yLjY4Mi0yLjY4NC0yLjY4Mi0yLjY4MiAxLjE0OC0yLjY4MiAyLjY4MiAxLjI0NSAyLjY4NCAyLjY4MiAyLjY4NHptLS41NzQtMi40OTJoLjU3NGwuNzY4IDEuMzQyaC41NzRsLS45NTktMS4zNDJjLjQ4LS4wOTYuODYzLS4yODcuODYzLS44NjFzLS4zODMtLjg2My0xLjE1LS44NjNoLTEuMTQ4djMuMDY2aC40Nzl2LTEuMzQyaC0uMDAxem0wLS4zODN2LS45NTdoLjY3Yy4yODcgMCAuNjcyLjA5Ni42NzIuNDc5IDAgLjQ3OS0uMzg1LjQ3OS0uNzY4LjQ3OWgtLjU3NHYtLjAwMXoiIGZpbGw9IiMzNjdjYTgiLz48L2c+PC9zdmc+" alt="Kaiser Permanente"/>
@@ -174,9 +281,10 @@
   <button class="tab-btn active" onclick="switchTab('timeline',this)">📋 Implementation Timeline</button>
   <button class="tab-btn" onclick="switchTab('checklist',this)">✅ Opening Checklist</button>
   <button class="tab-btn" onclick="switchTab('supplies',this)">📦 Office Supplies</button>
+  <button class="tab-btn" onclick="switchTab('analytics',this)">📊 Analytics</button>
 </nav>
 
-<!-- TIMELINE TAB -->
+<!-- TIMELINE -->
 <div id="tab-timeline" class="tab-panel active">
 <main>
   <div class="stats-row">
@@ -186,7 +294,7 @@
     <div class="stat-card c4"><div class="stat-label">Days to Go-Live</div><div class="stat-value" id="days-left">—</div><div class="stat-sub">Jun 1, 2026</div></div>
   </div>
   <div class="section-header">
-    <div class="section-title">Implementation Tasks</div>
+    <div class="section-title">Implementation Tasks <span style="font-size:.65rem;color:var(--muted);font-style:normal;font-family:'IBM Plex Sans',sans-serif;">— click any owner or status to edit</span></div>
     <div class="filters">
       <button class="filter-btn active" onclick="tlFilter('all',this)">All</button>
       <button class="filter-btn" onclick="tlFilter('Completed',this)">Completed</button>
@@ -199,26 +307,26 @@
     <div class="section-header" style="margin-bottom:1rem"><div class="section-title">Visual Timeline — Feb through Jun 2026</div></div>
     <div class="tl-box"><div class="tl-ghdr" id="gantt-hdr"></div><div id="gantt-body"></div></div>
     <div class="legend">
-      <div class="li"><div class="ls" style="background:var(--green)"></div> Completed</div>
-      <div class="li"><div class="ls" style="background:#e69c2a"></div> In Progress</div>
-      <div class="li"><div class="ls" style="background:var(--border)"></div> Not Started</div>
-      <div class="li"><div class="ls" style="background:var(--kp-blue)"></div> Today</div>
+      <div class="li"><div class="ls" style="background:var(--green)"></div>Completed</div>
+      <div class="li"><div class="ls" style="background:#e69c2a"></div>In Progress</div>
+      <div class="li"><div class="ls" style="background:var(--border)"></div>Not Started</div>
+      <div class="li"><div class="ls" style="background:var(--kp-blue)"></div>Today</div>
     </div>
   </div>
 </main>
 </div>
 
-<!-- CHECKLIST TAB -->
+<!-- CHECKLIST -->
 <div id="tab-checklist" class="tab-panel">
 <main>
   <div class="stats-row">
     <div class="stat-card c1"><div class="stat-label">Total Items</div><div class="stat-value" id="cl-total">—</div><div class="stat-sub">checklist items</div></div>
     <div class="stat-card c2"><div class="stat-label">Complete</div><div class="stat-value" id="cl-done">—</div><div class="stat-sub">checked off</div></div>
     <div class="stat-card c3"><div class="stat-label">Pending</div><div class="stat-value" id="cl-pend">—</div><div class="stat-sub">still to do</div></div>
-    <div class="stat-card c4"><div class="stat-label">Opening Date</div><div class="stat-value" style="font-size:1.4rem;padding-top:0.3rem">Jun 1</div><div class="stat-sub">2026</div></div>
+    <div class="stat-card c4"><div class="stat-label">Opening Date</div><div class="stat-value" style="font-size:1.4rem;padding-top:.3rem">Jun 1</div><div class="stat-sub">2026</div></div>
   </div>
   <div class="section-header">
-    <div class="section-title">Opening Day Checklist</div>
+    <div class="section-title">Opening Day Checklist <span style="font-size:.65rem;color:var(--muted);font-style:normal;font-family:'IBM Plex Sans',sans-serif;">— click owner or due date to edit</span></div>
     <div class="filters">
       <button class="filter-btn active" data-filter="all" onclick="clFilter('all',this)">All</button>
       <button class="filter-btn" data-filter="Complete" onclick="clFilter('Complete',this)">Complete</button>
@@ -229,17 +337,17 @@
 </main>
 </div>
 
-<!-- OFFICE SUPPLIES TAB -->
+<!-- SUPPLIES -->
 <div id="tab-supplies" class="tab-panel">
 <main>
   <div class="stats-row">
     <div class="stat-card c1"><div class="stat-label">Total Items</div><div class="stat-value" id="os-total">—</div><div class="stat-sub">supply items</div></div>
     <div class="stat-card c2"><div class="stat-label">Ordered</div><div class="stat-value" id="os-done">—</div><div class="stat-sub">items ordered</div></div>
     <div class="stat-card c3"><div class="stat-label">Pending</div><div class="stat-value" id="os-pend">—</div><div class="stat-sub">still to order</div></div>
-    <div class="stat-card c4"><div class="stat-label">Owner</div><div class="stat-value" style="font-size:1.1rem;padding-top:0.5rem">Ron / Griffin</div><div class="stat-sub">responsible</div></div>
+    <div class="stat-card c4"><div class="stat-label">Owner</div><div class="stat-value" style="font-size:1.1rem;padding-top:.5rem">Ron / Griffin</div><div class="stat-sub">responsible</div></div>
   </div>
   <div class="section-header">
-    <div class="section-title">Office Supplies Order List</div>
+    <div class="section-title">Office Supplies <span style="font-size:.65rem;color:var(--muted);font-style:normal;font-family:'IBM Plex Sans',sans-serif;">— click any field to edit · click item name to mark ordered</span></div>
     <div class="filters">
       <button class="filter-btn active" onclick="osFilter('all',this)">All</button>
       <button class="filter-btn" onclick="osFilter('Ordered',this)">Ordered</button>
@@ -253,6 +361,23 @@
 </main>
 </div>
 
+<!-- ANALYTICS -->
+<div id="tab-analytics" class="tab-panel">
+<main>
+  <div class="analytics-summary">
+    <div class="summary-chip"><div class="summary-chip-val" id="an-total-views">—</div><div class="summary-chip-lbl">Total Phase Views</div></div>
+    <div class="summary-chip"><div class="summary-chip-val" id="an-total-actions">—</div><div class="summary-chip-lbl">Total Actions</div></div>
+    <div class="summary-chip"><div class="summary-chip-val" id="an-most-viewed">—</div><div class="summary-chip-lbl">Most Viewed Phase</div></div>
+  </div>
+  <div class="analytics-grid">
+    <div class="analytics-card"><h3>Phase Engagement — Click-Through Count</h3><div class="bar-chart" id="an-phase-bars"><div class="empty-state"><div class="empty-icon">👁</div>Click phases to track engagement</div></div></div>
+    <div class="analytics-card"><h3>Live Activity Feed</h3><div class="activity-feed" id="an-activity"><div class="empty-state"><div class="empty-icon">📡</div>Waiting for activity...</div></div></div>
+  </div>
+  <div class="analytics-card"><h3>Checklist Section Engagement</h3><div class="bar-chart" id="an-cl-bars"><div class="empty-state"><div class="empty-icon">✅</div>No checklist views yet</div></div></div>
+</main>
+</div>
+
+<div id="toast-container"></div>
 <footer>
   <div>Confidential — Kaiser Permanente SF Mobilization Plan</div>
   <img class="footer-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAwIiBoZWlnaHQ9IjI1MDAiIHZpZXdCb3g9IjAgMCAxOTIuNzU2IDE5Mi43NTYiPjxnIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMCAwaDE5Mi43NTZ2MTkyLjc1NkgwVjB6Ii8+PHBhdGggZD0iTTQzLjYyMyA4My43NDNjLS41NzUtLjQ3OS0xLjI0Ni0uOTU4LTEuOTE3LTEuMTVsLTEuMTUgMjIuNTE5IDUuNTU4LTE1LjUyM2MuNTc1LTIuMzk3LS43NjYtNC40MDktMi40OTEtNS44NDZ6TTM0LjQyNCA4Mi40MDFsMy4yNTggMjIuNDIzIDMuMjU4LTIyLjQyM2MtMS45MTctLjY3LTQuNDA3LS43NjYtNi41MTYgMHpNMzEuNzQxIDgzLjc0M2MtMS44MjEgMS40MzgtMy4wNjYgMy40NS0yLjU4NyA1Ljc1bDUuNTU4IDE1LjUyMy0xLjA1NC0yMi40MjNjLS42NzEuMTkyLTEuNDM4LjY3MS0xLjkxNyAxLjE1ek0yMC40MzUgODUuODUxYzMuNzM3IDYuNTE2IDcuNTcgMTMuNjA2IDExLjIxMSAxOS44MzQtMS4yNDYtNS40NjEtMi41ODctMTQuNTY0LTQuNTAzLTE3LjE1Mi0yLjIwNS0zLjA2Ni02LjcwOC0yLjY4Mi02LjcwOC0yLjY4MnpNMTMuODIzIDg5LjEwOWwxNS4yMzUgMTcuNzI3LTkuMzktMjAuODg5Yy0yLjQ5MS4wOTUtNC42IDEuMzQyLTUuODQ1IDMuMTYyek00NS43MzEgOTMuOWwtMi40OTEgMTIuMTY4YzMuMjU4LTUuNjUyIDYuNTE2LTExLjIxIDkuNjc4LTE2Ljk1OS0zLjA2Ny4yODctNi4xMzMgMS40MzctNy4xODcgNC43OTF6TTUzLjc4IDg5LjEwOWwtOC4wNDkgMTguMDE0IDE0LjE4Mi0xNS40MjdjLTEuNjI5LTEuNzI1LTMuNzM4LTIuNDkxLTYuMTMzLTIuNTg3ek0xMS44MTEgOTcuMTU4YzQuOTgzIDMuODMyIDkuOTY1IDcuNzYyIDE0Ljk0OCAxMS41OTRMMTMuMzQ0IDg5Ljc4Yy0xLjI0NiAyLjEwOC0xLjYyOSA0LjU5OS0xLjUzMyA3LjM3OHpNNjEuNjM3IDkzLjlhNi4zMDggNi4zMDggMCAwIDAtMS4xNS0xLjYyOWwtMTIuMjY1IDE2LjY3MmE0MjQuMjEzIDQyNC4yMTMgMCAwIDAgMTQuMTgyLTExLjAyYy4wOTYtMS40MzctLjA5Ni0yLjg3My0uNzY3LTQuMDIzek0xMS45MDYgMTA0LjkybDEyLjkzNiA1LjkzOWMtNC4zMTItNC4zMTEtOC42MjQtOC40MzItMTIuOTM2LTEyLjY0OHY2LjcwOXpNNjIuNDA0IDEwNS4zMDNWOTkuMTdsLTEyLjI2NSAxMS45NzljNC4yMTYtMS45MTkgOC4wNDktMy44MzUgMTIuMjY1LTUuODQ2ek0xMS44MTEgMTEwLjg1OWMzLjkyOS44NjMgOC4yNDEgMS45MTggMTEuNzg2IDIuNjg0bC0xMS43ODYtNy43NjJ2NS4wNzh6TTYyLjQwNCAxMTEuMTQ4di00LjY5NWMtMy42NDEgMi4zOTUtNy40NzQgNC43OTEtMTAuODI4IDcuMTg2bDEwLjgyOC0yLjQ5MXpNMTEuODExIDExNi43MDVoMTEuNDk4bC0xMS40OTgtNC44ODd2NC44ODd6TTYyLjQwNCAxMTYuNzA1di00LjUwNGMtMy43MzcgMS42MjktNi45OTUgMi45NzEtMTAuNTQgNC41MDRoMTAuNTR6IiBmaWxsPSIjMzY3Y2E4Ii8+PHBhdGggZD0iTTU4LjQ3NSA4My4xNjhjLjE5MS02LjgwMy05Ljk2NS02Ljg5OS05Ljc3MyAwLS4wOTYgNi4zMjQgMTAuMDYxIDYuNjEyIDkuNzczIDB6TTI1LjggNzkuNjIzYy4yODgtNi44OTktMTAuMzQ5LTYuNjExLTkuOTY1IDAtLjM4MyA2Ljg5OSAxMC42MzYgNi45OTUgOS45NjUgMHpNMzcuNjgyIDgwLjk2NGM0LjAyNC4wOTYgNS41NTgtMi43NzkgNS42NTMtNS41NTguMTkyLTQuMjE2LTIuNDkxLTUuOTQxLTUuNjUzLTUuOTQxcy01LjY1MyAxLjgyMS01LjU1OCA1Ljk0MWMuMDk2IDIuMzAxIDEuMDU0IDUuNDYyIDUuNTU4IDUuNTU4ek05NS4zNjYgOTYuODcxaDIuMjA0Vjg0LjEyNmgtMi4yMDR2MTIuNzQ1ek05MS4xNSA5My4yMjlsMS4yNDYgMy42NDJoMi4yOTlsLTQuNDA4LTEyLjc0NWgtMi43NzhsLTMuNzM3IDEwLjgyOC0zLjY0MS00LjYgNC44ODctNi4yMjhIODIuNDNsLTQuNTA0IDYuMDM2di02LjAzNmgtMi4yMDR2MTIuNzQ1aDIuMjA0di02LjIyOWw0LjY5NSA2LjIyOWgyLjU4N2wxLjI0Ni0zLjY0Mmg0LjY5NnptLTIuMzk2LTcuMDkxbDEuODIgNS4yNzFoLTMuNTQ1bDEuNzI1LTUuMjcxek0xMTEuMzY3IDExMy4xNmwtMi4yMDMtOS4yOTVoLTMuOTN2MTIuODRoMi4yMDV2LTEwLjkyNGwyLjc3OSAxMC45MjRoMi4yOTlsMi43NzktMTAuOTI0djEwLjkyNGgyLjEwN3YtMTIuODRoLTMuNzM2bC0yLjMgOS4yOTV6TTEyMi45NjMgMTAzLjg2NWwtNC40MDggMTIuODRoMi4yMDNsMS4xNS0zLjczNmg0LjY5NWwxLjI0NiAzLjczNmgyLjI5OWwtNC40MDgtMTIuODRoLTIuNzc3em0tLjQ4MSA3LjM3OWwxLjcyNS01LjM2NyAxLjgyIDUuMzY3aC0zLjU0NXpNMTM5LjE1NiAxMTMuNzM0bC01LjA3OC05Ljg2OWgtMi45NzF2MTIuODRoMi4xMDd2LTkuNjc4bDUuMDc4IDkuNjc4aDIuOTcxdi0xMi44NGgtMi4xMDd2OS44Njl6TTE4MS4xMjUgMTE0Ljc4OWgtNS4yN3YtMy41NDVoMy44MzJ2LTEuOTE4aC0zLjgzMnYtMy41NDVoNC43OTF2LTEuOTE2aC02Ljk5NnYxMi44NGg3LjQ3NXYtMS45MTZ6TTE2MC45MDYgMTAzLjg2NWgtLjM4M3Y5Ljk2NWwtNS4wNzgtOS45NjVoLTIuOTcxdjEwLjkyNGgtNi43MDd2LTMuNTQ1aDMuOTI4di0xLjkxOGgtMy45Mjh2LTMuNTQ1aDQuNzkxdi0xLjkxNmgtNi45OTZ2MTIuODRoMTEuMDE5di05Ljc3M2w1LjA4IDkuNzczaDIuOTY5di0xMC45MjRoMy45M3YxMC45MjRoMi4yMDN2LTEwLjkyNGgzLjgzNGwtLjA5Ni0xLjkxNmgtMTEuNTk1ek0xMDIuMDcyIDExMC4yODVjLjY3Mi0uNjcgMS4yNDYtMS41MzMgMS4yNDYtMi43NzkgMC0xLjE1LS41NzQtMi4xMDctMS4yNDYtMi42ODItLjc2Ni0uNjcyLTEuODItLjk1OS0zLjczNi0uOTU5aC0zLjY0MXYxMC45MjRoLTYuODAzdi0zLjU0NWgzLjkyOXYtMS45MThoLTMuOTI5di0zLjU0NWg0Ljc5MXYtMS45MTZoLTYuOTk1djEyLjg0aDExLjIxMXYtNS40NjFoMS4wNTRjMS4wNTUgMS42MjkgMy4yNTggNS40NjEgMy4yNTggNS40NjFoMi41ODhsLTMuNDUxLTUuNjU0Yy43NjctLjA5NiAxLjI0Ni0uMzgzIDEuNzI0LS43NjZ6bS01LjE3My0uODYxdi0zLjY0M2gxLjgyYzEuNzI3IDAgMi4zOTYuNjcyIDIuMzk2IDEuNzI1IDAgMS4yNDYtLjY3IDEuOTE4LTIuMzk2IDEuOTE4aC0xLjgyek0xMTkuODk2IDkxLjUwNGgxLjE0OGMuOTU5IDEuNTMzIDMuMTYyIDUuMzY3IDMuMTYyIDUuMzY3aDIuNTg4bC0zLjQ0OS01LjU1OWMuNzY2LS4xOTEgMS4zNDItLjQ3OSAxLjcyNS0uODYyLjY3LS41NzUgMS4yNDYtMS41MzMgMS4yNDYtMi42ODMgMC0xLjI0NS0uNDgtMi4xMDgtMS4yNDYtMi42ODMtLjc2OC0uNjcxLTEuODItLjk1OC0zLjY0MS0uOTU4aC0zLjczOFY5NS4wNWgtNi44MDN2LTMuNjQxaDMuOTN2LTEuODIxaC0zLjkzdi0zLjY0MWg0Ljg4N3YtMS44MmgtNi45OTR2MTIuNzQ1aDExLjExNXYtNS4zNjh6bTAtMi4wMTJ2LTMuNTQ1aDEuOTE2YzEuNjI5IDAgMi4yOTkuNjcxIDIuMjk5IDEuODIgMCAxLjI0Ni0uNjcgMS44MjEtMi4yOTkgMS44MjFoLTEuOTE2di0uMDk2ek04My4xMDEgMTA0LjgyNGMtLjc2Ny0uNjcyLTEuODIxLS45NTktMy42NDItLjk1OWgtMy43Mzd2MTIuODRoMi4yMDR2LTUuMjdoMS41MzNjMS44MjEgMCAyLjg3NS0uMjg3IDMuNjQyLS45NTkuNjctLjY3IDEuMjQ1LTEuNjI5IDEuMjQ1LTIuODc1YTMuNjE2IDMuNjE2IDAgMCAwLTEuMjQ1LTIuNzc3em0tMy4zNTQgNC42OTZoLTEuODIxdi0zLjczOGgxLjgyMWMxLjcyNSAwIDIuMzk2Ljc2OCAyLjM5NiAxLjgyIDAgMS4xNS0uNzY3IDEuOTE4LTIuMzk2IDEuOTE4ek0xMDcuMzQ0IDkzLjIyOWMwLTEuODItMS4xNS0yLjk3LTMuMzU0LTMuODMzLTEuNzI1LS41NzUtMi41ODgtMS4wNTQtMi41ODgtMi4xMDggMC0uNzY3Ljc2OC0xLjYyOSAyLjM5Ni0xLjYyOSAxLjA1MyAwIDIuMjAzLjM4MyAyLjY4Mi42NzF2LTEuODIxYy0uNDc5LS4yODctMS42MjktLjU3NS0yLjY4Mi0uNTc1LTIuNzc5IDAtNC42IDEuNTMzLTQuNiAzLjU0NSAwIDEuOTE3IDEuNDM4IDIuOTcgMy41NDUgMy43MzcgMS42MjkuNTc1IDIuMzk1IDEuMTUgMi4zOTUgMi4yMDQgMCAxLjA1NC0uOTU3IDEuODIxLTIuNDkgMS44MjEtMS4xNSAwLTIuNjg0LS4zODQtMy40NDktLjk1OXYyLjAxMmMuNjcuMzgzIDIuMDEyLjc2OCAzLjM1NC43NjggMy4yNTggMCA0Ljc5MS0xLjgyIDQuNzkxLTMuODMzek0xODIuNjU4IDExNC4wMjFjMC0xLjI0NC45NTktMi4yMDMgMi4yMDMtMi4yMDMgMS4yNDYgMCAyLjIwNS45NTkgMi4yMDUgMi4yMDNhMi4xNyAyLjE3IDAgMCAxLTIuMjA1IDIuMjA1Yy0xLjI0NC4wMDEtMi4yMDMtLjk1OC0yLjIwMy0yLjIwNXptMi4yMDMgMi42ODRjMS40MzggMCAyLjY4NC0xLjE1IDIuNjg0LTIuNjg0cy0xLjI0Ni0yLjY4Mi0yLjY4NC0yLjY4Mi0yLjY4MiAxLjE0OC0yLjY4MiAyLjY4MiAxLjI0NSAyLjY4NCAyLjY4MiAyLjY4NHptLS41NzQtMi40OTJoLjU3NGwuNzY4IDEuMzQyaC41NzRsLS45NTktMS4zNDJjLjQ4LS4wOTYuODYzLS4yODcuODYzLS44NjFzLS4zODMtLjg2My0xLjE1LS44NjNoLTEuMTQ4djMuMDY2aC40Nzl2LTEuMzQyaC0uMDAxem0wLS4zODN2LS45NTdoLjY3Yy4yODcgMCAuNjcyLjA5Ni42NzIuNDc5IDAgLjQ3OS0uMzg1LjQ3OS0uNzY4LjQ3OWgtLjU3NHYtLjAwMXoiIGZpbGw9IiMzNjdjYTgiLz48L2c+PC9zdmc+" alt="Kaiser Permanente"/>
@@ -260,133 +385,461 @@
 </footer>
 
 <script>
-const today = new Date();
-const goLive = new Date('2026-06-01');
-const daysLeft = Math.max(0, Math.ceil((goLive - today) / 864e5));
-document.getElementById('today-lbl').textContent = today.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-document.getElementById('days-chip').textContent = daysLeft + ' days to go-live';
-document.getElementById('footer-date').textContent = 'Updated ' + today.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+// ═══════════════════════════════════════════════════════
+// BASE DATA  (baked in at build time)
+// ═══════════════════════════════════════════════════════
+const BASE_TASKS      = [{"phase": "Kickoff & Discovery", "assigned": "Michal Perconte", "name": "Client Kickoff Meeting", "due": "Feb 25, 2026", "status": "In Progress", "note": "", "dueMon": 2}, {"phase": "Kickoff & Discovery", "assigned": "Troy Robinson", "name": "Weekly Implementation Call", "due": "Feb 26, 2026", "status": "Not Started", "note": "Create Weekly Agenda Deck and Send out", "dueMon": 2}, {"phase": "Kickoff & Discovery", "assigned": "Maggie Hemsworth", "name": "Risk Mitigation Meeting", "due": "Feb 27, 2026", "status": "Not Started", "note": "Send risk mitigation plan to KPSF for review", "dueMon": 2}, {"phase": "Kickoff & Discovery", "assigned": "Michal Perconte", "name": "Internal Kickoff Call", "due": "Feb 28, 2026", "status": "In Progress", "note": "", "dueMon": 2}, {"phase": "Kickoff & Discovery", "assigned": "Michal Perconte", "name": "Start Date Established", "due": "Mar 1, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Kickoff & Discovery", "assigned": "Michal Perconte", "name": "MSA Created and Signed", "due": "Mar 2, 2026", "status": "Not Started", "note": "Upload into Snappea account", "dueMon": 3}, {"phase": "Site Survey & Planning", "assigned": "Dining Manager", "name": "Service Parameters", "due": "Mar 3, 2026", "status": "Completed", "note": "Security/badging; Keys; Room access; Parking", "dueMon": 3}, {"phase": "Site Survey & Planning", "assigned": "Troy Robinson", "name": "Understand Needs by Locations", "due": "Mar 4, 2026", "status": "Completed", "note": "", "dueMon": 3}, {"phase": "Site Survey & Planning", "assigned": "Troy Robinson", "name": "General Information", "due": "Mar 5, 2026", "status": "Completed", "note": "", "dueMon": 3}, {"phase": "Site Survey & Planning", "assigned": "Michal Perconte", "name": "Renderings Created", "due": "Mar 6, 2026", "status": "Not Started", "note": "Work with design team - send to client for review", "dueMon": 3}, {"phase": "Site Survey & Planning", "assigned": "Michal Perconte", "name": "Establish Budget for Decor", "due": "Mar 7, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Site Survey & Planning", "assigned": "Dining Manager", "name": "Electrical/Facility Needs", "due": "Mar 13, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Site Survey & Planning", "assigned": "Dining Manager", "name": "Know Who to Call", "due": "Mar 14, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Staffing & Compliance", "assigned": "Troy Robinson", "name": "Staffing Model Approved", "due": "Mar 8, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Staffing & Compliance", "assigned": "Troy Robinson", "name": "Training Schedule Created", "due": "Mar 9, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Staffing & Compliance", "assigned": "Troy Robinson", "name": "Post Roles", "due": "Mar 10, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Staffing & Compliance", "assigned": "Troy Robinson", "name": "Apply for DOH Permit", "due": "Mar 16, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Staffing & Compliance", "assigned": "Troy Robinson", "name": "COI Requirements", "due": "Mar 17, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Staffing & Compliance", "assigned": "Talent Acquisition", "name": "Recruiting Meeting", "due": "Mar 26, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Staffing & Compliance", "assigned": "Dining Manager", "name": "Interview Goals", "due": "Mar 27, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Staffing & Compliance", "assigned": "Troy Robinson", "name": "Offers Out and Accepted", "due": "Apr 24, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Staffing & Compliance", "assigned": "Troy Robinson", "name": "Background Checks", "due": "Apr 25, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Staffing & Compliance", "assigned": "Implementation Manager", "name": "New Hire Paperwork", "due": "Apr 26, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Branding & Marketing", "assigned": "John KPSF", "name": "Cafe Name and Logo", "due": "Mar 12, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Branding & Marketing", "assigned": "Dining Manager", "name": "Marketing Plan Created", "due": "Mar 22, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Branding & Marketing", "assigned": "John KPSF", "name": "Renderings Approved by Client", "due": "Apr 14, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Branding & Marketing", "assigned": "Marketing Manager", "name": "Resident Menus", "due": "Apr 5, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Branding & Marketing", "assigned": "Maggie Hemsworth", "name": "Order Swag and Opening Treats", "due": "Apr 17, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Branding & Marketing", "assigned": "Marketing Manager", "name": "Mock up Marketing Materials", "due": "May 2, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Branding & Marketing", "assigned": "Dining Manager", "name": "Send Marketing Items to Printer", "due": "May 23, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Vendor & Finance Setup", "assigned": "Troy Robinson", "name": "Delivery Details Established", "due": "Mar 15, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Vendor & Finance Setup", "assigned": "Maggie Hemsworth", "name": "Retail - 11 Dining", "due": "Mar 21, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Vendor & Finance Setup", "assigned": "Troy Robinson", "name": "Meeting with Current Provider", "due": "Mar 23, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Vendor & Finance Setup", "assigned": "Troy Robinson", "name": "Get Sales Tax Certificate", "due": "Apr 9, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Vendor & Finance Setup", "assigned": "Maggie Hemsworth", "name": "Setup Sendgrid Information", "due": "Apr 11, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Vendor & Finance Setup", "assigned": "Maggie Hemsworth", "name": "Invoicing Terms", "due": "May 5, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Vendor & Finance Setup", "assigned": "Troy Robinson", "name": "Finance Meeting", "due": "May 11, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Vendor & Finance Setup", "assigned": "John KPSF", "name": "Trinity Order Finalized", "due": "Jun 3, 2026", "status": "Not Started", "note": "", "dueMon": 6}, {"phase": "Vendor & Finance Setup", "assigned": "Maggie Hemsworth", "name": "Set Up Vendor Accounts", "due": "Jun 4, 2026", "status": "Not Started", "note": "", "dueMon": 6}, {"phase": "Menu & Operations", "assigned": "Dining Manager", "name": "Establish Catering Needs", "due": "Mar 20, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Menu & Operations", "assigned": "Dining Manager", "name": "Menu Tasting for Client", "due": "Mar 29, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Menu & Operations", "assigned": "Troy Robinson", "name": "Snappea Profile and Catering Menu", "due": "Apr 3, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Menu & Operations", "assigned": "Dining Manager", "name": "Menus Finalized", "due": "Apr 7, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Menu & Operations", "assigned": "Dining Manager", "name": "Establish Retail Program", "due": "Apr 21, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Menu & Operations", "assigned": "Dining Manager", "name": "Finalize Orders", "due": "May 12, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Menu & Operations", "assigned": "Dining Manager", "name": "Finalize Menus in Snappea", "due": "May 13, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Space Prep & Equipment", "assigned": "Implementation Manager", "name": "New Manager First Day Prep", "due": "Apr 29, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Space Prep & Equipment", "assigned": "Dining Manager", "name": "Deep Cleaning of Space", "due": "May 1, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Space Prep & Equipment", "assigned": "Troy Robinson", "name": "Installations and Initial Orders", "due": "May 6, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Space Prep & Equipment", "assigned": "Implementation Manager", "name": "Equipment Setup", "due": "May 14, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Space Prep & Equipment", "assigned": "Dining Manager", "name": "Decor", "due": "May 15, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Space Prep & Equipment", "assigned": "Dining Manager", "name": "BOH Safety Program", "due": "Jun 6, 2026", "status": "Not Started", "note": "", "dueMon": 6}, {"phase": "Space Prep & Equipment", "assigned": "Dining Manager", "name": "All Cleaning Supplies in Place", "due": "Jun 7, 2026", "status": "Not Started", "note": "", "dueMon": 6}, {"phase": "Pre-Launch & Go-Live", "assigned": "Maggie Hemsworth", "name": "Create Jotform", "due": "May 17, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Pre-Launch & Go-Live", "assigned": "Implementation Manager", "name": "Catering Splash Page", "due": "May 19, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Pre-Launch & Go-Live", "assigned": "Troy Robinson", "name": "Catering Lunch n Learn", "due": "May 31, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Pre-Launch & Go-Live", "assigned": "Implementation Manager", "name": "Set and Test POS", "due": "Jun 8, 2026", "status": "Not Started", "note": "", "dueMon": 6}, {"phase": "Pre-Launch & Go-Live", "assigned": "Dining Manager", "name": "Staff and Training", "due": "Jun 11, 2026", "status": "Not Started", "note": "", "dueMon": 6}, {"phase": "Pre-Launch & Go-Live", "assigned": "Implementation Manager", "name": "Soft Open", "due": "Jun 13, 2026", "status": "Not Started", "note": "", "dueMon": 6}, {"phase": "Pre-Launch & Go-Live", "assigned": "All Hands", "name": "Launch Day", "due": "Jun 14, 2026", "status": "Not Started", "note": "", "dueMon": 6}, {"phase": "Pre-Launch & Go-Live", "assigned": "Dining Manager", "name": "Days 2-3 Support", "due": "Jun 15, 2026", "status": "Not Started", "note": "", "dueMon": 6}];
+const BASE_CHECKLIST  = [{"section": "Menu and Specifications", "items": [{"name": "Determine menu and specifications", "owner": "Troy", "due": "May 22"}, {"name": "Ensure Allergen Signs are printed", "owner": "Troy", "due": "May 22"}, {"name": "Allergen Signs Stored in Teams", "owner": "Troy", "due": "May 27"}]}, {"section": "Place Orders", "items": [{"name": "Diversey", "owner": "Dining Manager", "due": "May 27"}, {"name": "Paper Goods - Sysco", "owner": "Dining Manager", "due": "May 27"}, {"name": "Tropical Fruit and Nut", "owner": "Dining Manager", "due": "May 27"}, {"name": "Fresh Point", "owner": "Dining Manager", "due": "May 27"}, {"name": "Sysco", "owner": "Dining Manager", "due": "May 27"}, {"name": "Specialty Items", "owner": "Dining Manager", "due": "May 27"}]}, {"section": "Dock Area / Receiving / Storage", "items": [{"name": "Coolers Labeled By Number", "owner": "Dining Manager", "due": "May 27"}, {"name": "Dry Storage Shelves P-Touched", "owner": "Dining Manager", "due": "May 27"}, {"name": "Build Plan-o-Gram for Walk-in Cooler", "owner": "Dining Manager", "due": "Jun 1"}, {"name": "Build Plan-o-Gram for Dry Storage", "owner": "Dining Manager", "due": "Jun 1"}, {"name": "Build Plan-o-Gram for Freezer", "owner": "Dining Manager", "due": "Jun 1"}, {"name": "Carts Organized in Cooler", "owner": "Dining Manager", "due": "May 27"}, {"name": "Laminated Sheet for Carts in Cooler", "owner": "Dining Manager", "due": "May 27"}, {"name": "Thermometers in Each Cooler", "owner": "Dining Manager", "due": "May 27"}, {"name": "Marshmallows in Each Cooler", "owner": "Dining Manager", "due": "May 27"}, {"name": "Receiving Log", "owner": "Dining Manager", "due": "May 27"}, {"name": "V Log", "owner": "Dining Manager", "due": "May 27"}, {"name": "Ordering Guides", "owner": "Dining Manager", "due": "May 27"}, {"name": "Order Guides Hung", "owner": "Dining Manager", "due": "May 27"}, {"name": "HACCP Monitor Set Up", "owner": "Dining Manager", "due": "May 27"}, {"name": "Ucordian Files in Place", "owner": "Dining Manager", "due": "May 27"}]}, {"section": "Kitchen", "items": [{"name": "Chef Binder: Open Duties, Knife Audit, Closing Duties", "owner": "Dining Manager", "due": "May 27"}, {"name": "Order Guide Complete, Sequenced", "owner": "Dining Manager", "due": "May 27"}, {"name": "Placing Orders, Print Orders", "owner": "Dining Manager", "due": "May 27"}, {"name": "Sequence Inventory", "owner": "Dining Manager", "due": "May 25"}, {"name": "Taking Inventory, Input Inventory", "owner": "Dining Manager", "due": "May 27"}, {"name": "Completed Production Guide", "owner": "Dining Manager", "due": "May 27"}]}, {"section": "Logs and Compliance", "items": [{"name": "Hang Filing System for Logs", "owner": "Dining Manager", "due": "May 27"}, {"name": "Print Copies of Logs - Manilla Folders", "owner": "Dining Manager", "due": "May 27"}, {"name": "Knife Log", "owner": "Dining Manager", "due": "May 27"}, {"name": "Refrigerator Logs", "owner": "Dining Manager", "due": "May 27"}, {"name": "Cooling Log", "owner": "Dining Manager", "due": "May 27"}, {"name": "Freezer Logs", "owner": "Dining Manager", "due": "May 27"}, {"name": "Dish Machine Log", "owner": "Dining Manager", "due": "May 27"}, {"name": "Pot Sanitizer Logs", "owner": "Dining Manager", "due": "May 27"}, {"name": "Pest Sighting Log", "owner": "Dining Manager", "due": "May 27"}, {"name": "Ucordian Filling System", "owner": "Dining Manager", "due": "May 27"}, {"name": "Hang Cold Breakfast TCS Log", "owner": "Dining Manager", "due": "May 27"}, {"name": "Hang Cold Lunch TCS Log", "owner": "Dining Manager", "due": "May 27"}, {"name": "Hang Hot Food Log on Hot Boxes Kitchen", "owner": "Dining Manager", "due": "May 27"}, {"name": "Hang Hot Food Log on Hot Boxes FOH", "owner": "Dining Manager", "due": "May 27"}, {"name": "Hang Cooling Log on Blast Chiller", "owner": "Dining Manager", "due": "May 26"}]}, {"section": "Cleaning", "items": [{"name": "Master Cleaning Lists Completed", "owner": "Dining Manager", "due": "May 27"}, {"name": "Master Cleaning Lists Hung", "owner": "Dining Manager", "due": "May 27"}, {"name": "Master Cleaning List Training", "owner": "Dining Manager", "due": "May 27"}]}, {"section": "Waste Not 2.0", "items": [{"name": "Have Access", "owner": "Dining Manager", "due": "May 27"}, {"name": "Tablet Mounted", "owner": "Dining Manager", "due": "May 27"}, {"name": "Connectivity", "owner": "Dining Manager", "due": "May 27"}, {"name": "Showing in Dashboard", "owner": "Dining Manager", "due": "May 26"}]}, {"section": "Rational Oven", "items": [{"name": "Connected to Phone", "owner": "Chefs", "due": "May 27"}, {"name": "Programs Put in Oven", "owner": "Brad/Chef", "due": "May 27"}]}, {"section": "Dish Area", "items": [{"name": "Installed Soap Dispensers", "owner": "Dining Manager", "due": "May 27"}, {"name": "P-Touch Dish Area", "owner": "Dining Manager", "due": "May 27"}, {"name": "Build Plan-o-Gram for Dish Area", "owner": "Dining Manager", "due": "May 26"}, {"name": "Dishes Ordered - ETA", "owner": "Dining Manager", "due": "May 27"}, {"name": "Dishplates Ordered", "owner": "Dining Manager", "due": "May 27"}, {"name": "Dishracks Ordered", "owner": "Dining Manager", "due": "May 27"}, {"name": "Silverware Racks Ordered", "owner": "Dining Manager", "due": "May 27"}, {"name": "Chemicals Ordered", "owner": "Dining Manager", "due": "May 27"}, {"name": "MSDS Book", "owner": "Dining Manager", "due": "May 27"}, {"name": "Goggles", "owner": "Dining Manager", "due": "May 27"}, {"name": "Faceshield", "owner": "Dining Manager", "due": "May 27"}, {"name": "Vinyl Apron", "owner": "Dining Manager", "due": "May 27"}]}, {"section": "Smallwares", "items": [{"name": "Order Smallwares", "owner": "Troy", "due": "May 27"}, {"name": "Receive Smallwares", "owner": "Troy", "due": "May 27"}, {"name": "Build Plan-o-Grams for Buffet Stations", "owner": "Troy", "due": "May 27"}, {"name": "Build Plan-o-Grams for Hydration Station", "owner": "Troy", "due": "May 27"}, {"name": "Unpack Smallwares", "owner": "Troy", "due": "May 27"}, {"name": "Receive Glassware", "owner": "Troy", "due": "May 27"}, {"name": "Build Plan-o-Grams for Bar", "owner": "Troy", "due": "Jun 1"}]}];
+const BASE_SUPPLIES   = [{"name": "Metal Filing Cabinet - 4 Drawer", "qty": "1", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Metal Filing Cabinet - 2 Drawer", "qty": "1", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Files to Fill Drawers", "qty": "50", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Plastic Files to Hang Papers", "qty": "25", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Page Protectors", "qty": "300", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "3 inch Binders", "qty": "10", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Laminator", "qty": "1", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Laminating Covers", "qty": "2 pkg", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "P-Touch Machine", "qty": "1", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "P-Touch Tape - White", "qty": "8", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Clipboards", "qty": "25", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Hooks to Hang Clipboards", "qty": "30", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Ucordians - Dated", "qty": "12", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Manilla Folders", "qty": "200", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Extension Cords - 30 ft", "qty": "2", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Power Strips", "qty": "2", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Printer", "qty": "2", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Desks", "qty": "TBD", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}];
+
+const phases = [...new Set(BASE_TASKS.map(t=>t.phase))];
+const phaseColors = {
+  'Kickoff & Discovery':'#367ca8','Site Survey & Planning':'#1d4d6e',
+  'Staffing & Compliance':'#e69c2a','Branding & Marketing':'#4fa3d4',
+  'Vendor & Finance Setup':'#2e7d4f','Menu & Operations':'#7b5ea7',
+  'Space Prep & Equipment':'#c0392b','Pre-Launch & Go-Live':'#2e7d4f'
+};
+
+// ═══════════════════════════════════════════════════════
+// SHARED STORAGE KEYS
+// ═══════════════════════════════════════════════════════
+const KEYS = {
+  cl:       'kpsf-cl-state',     // {key:bool} checked items
+  os:       'kpsf-os-state',     // {name:bool} ordered items
+  phViews:  'kpsf-ph-views',     // {phase:n}
+  clViews:  'kpsf-cl-views',     // {sec:n}
+  activity: 'kpsf-activity',     // [{ts,type,label}]
+  // edits — overrides on top of baked-in data
+  tlEdits:  'kpsf-tl-edits',     // {taskIdx: {status,assigned,due,note}}
+  clEdits:  'kpsf-cl-edits',     // {secIdx_itemIdx: {owner,due}}
+  osEdits:  'kpsf-os-edits',     // {itemIdx: {name,qty,owner,due}}
+};
+
+// ═══════════════════════════════════════════════════════
+// FIREBASE CONFIG + STORAGE LAYER
+// ═══════════════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey: "AIzaSyDCzzd2MBqe_uWv0Y2LLEXTaSLs4Ea54vA",
+  authDomain: "kpsf-mobilization-timeline.firebaseapp.com",
+  databaseURL: "https://kpsf-mobilization-timeline-default-rtdb.firebaseio.com",
+  projectId: "kpsf-mobilization-timeline",
+  storageBucket: "kpsf-mobilization-timeline.firebasestorage.app",
+  messagingSenderId: "316570381446",
+  appId: "1:316570381446:web:cffdf70603e9ceb518f507"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// Drop-in replacements for window.storage.get / window.storage.set
+async function sGet(key) {
+  try {
+    const snap = await db.ref('tracker/' + key).once('value');
+    return snap.exists() ? JSON.parse(snap.val()) : null;
+  } catch(e) { return null; }
+}
+async function sSet(key, val) {
+  try {
+    await db.ref('tracker/' + key).set(JSON.stringify(val));
+  } catch(e) {}
+}
+
+// Real-time listeners — fires whenever another user changes data
+function attachFirebaseListeners() {
+  const watchKeys = [
+    { key: KEYS.cl,      handler: onRemoteCLChange },
+    { key: KEYS.os,      handler: onRemoteOSChange },
+    { key: KEYS.tlEdits, handler: onRemoteTLEdits  },
+    { key: KEYS.clEdits, handler: onRemoteCLEdits  },
+    { key: KEYS.osEdits, handler: onRemoteOSEdits  },
+    { key: KEYS.activity,handler: onRemoteActivity },
+  ];
+  watchKeys.forEach(({key, handler}) => {
+    db.ref('tracker/' + key).on('value', snap => {
+      if (!syncReady) return; // skip initial load, handled by syncPull
+      try {
+        const val = snap.exists() ? JSON.parse(snap.val()) : null;
+        if (val) handler(val);
+      } catch(e) {}
+    });
+  });
+}
+
+function onRemoteCLChange(newCL) {
+  Object.keys(newCL).forEach(k => {
+    if (newCL[k] !== sharedCL[k]) {
+      const nm = k.split('||')[1] || k;
+      showToast((newCL[k] ? '✅ Checked: ' : '⬜ Unchecked: ') + nm, newCL[k] ? 'green' : '');
+    }
+  });
+  sharedCL = newCL;
+  updateClStats();
+  renderChecklist(document.querySelector('#tab-checklist .filter-btn.active')?.dataset?.filter || 'all');
+}
+function onRemoteOSChange(newOS) {
+  Object.keys(newOS).forEach(k => {
+    if (newOS[k] !== sharedOS[k]) showToast('📦 ' + (newOS[k] ? 'Ordered: ' : 'Pending: ') + k, newOS[k] ? 'green' : '');
+  });
+  sharedOS = newOS;
+  updateOsStats();
+  renderSupplies(currentOsFilter);
+}
+function onRemoteTLEdits(newEdits) {
+  if (JSON.stringify(newEdits) === JSON.stringify(tlEdits)) return;
+  showToast('✏️ Timeline updated by someone', 'yellow');
+  tlEdits = newEdits;
+  buildTimeline(document.querySelector('#tab-timeline .filter-btn.active')?.textContent || 'All');
+  updateTlStats();
+}
+function onRemoteCLEdits(newEdits) {
+  if (JSON.stringify(newEdits) === JSON.stringify(clEdits)) return;
+  showToast('✏️ Checklist updated by someone', 'yellow');
+  clEdits = newEdits;
+  renderChecklist(document.querySelector('#tab-checklist .filter-btn.active')?.dataset?.filter || 'all');
+}
+function onRemoteOSEdits(newEdits) {
+  if (JSON.stringify(newEdits) === JSON.stringify(osEdits)) return;
+  showToast('✏️ Office Supplies updated by someone', 'yellow');
+  osEdits = newEdits;
+  renderSupplies(currentOsFilter);
+}
+function onRemoteActivity(newAct) {
+  sharedActivity = newAct;
+  if (document.getElementById('tab-analytics').classList.contains('active')) renderAnalytics();
+}
+
+// ═══════════════════════════════════════════════════════
+// LIVE IN-MEMORY CACHES
+// ═══════════════════════════════════════════════════════
+let sharedCL={}, sharedOS={}, sharedPhViews={}, sharedClViews={}, sharedActivity=[];
+let tlEdits={}, clEdits={}, osEdits={};
+
+// Merged task/checklist/supply data (base + edits)
+function mergedTasks() {
+  return BASE_TASKS.map((t,i)=>({...t,...(tlEdits[i]||{})}));
+}
+function mergedChecklist() {
+  return BASE_CHECKLIST.map((sec,si)=>({
+    ...sec,
+    items: sec.items.map((item,ii)=>({...item,...(clEdits[si+'_'+ii]||{})}))
+  }));
+}
+function mergedSupplies() {
+  return BASE_SUPPLIES.map((s,i)=>({...s,...(osEdits[i]||{})}));
+}
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+function showToast(msg,type='') {
+  const c=document.getElementById('toast-container');
+  const t=document.createElement('div'); t.className='toast '+type; t.textContent=msg;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .4s';setTimeout(()=>t.remove(),400);},3500);
+}
+
+// ═══════════════════════════════════════════════════════
+// ACTIVITY LOG
+// ═══════════════════════════════════════════════════════
+const MAX_ACT=50;
+async function logActivity(type,label) {
+  const cur=await sGet(KEYS.activity)||[];
+  cur.unshift({ts:Date.now(),type,label});
+  if(cur.length>MAX_ACT) cur.length=MAX_ACT;
+  await sSet(KEYS.activity,cur);
+  sharedActivity=cur;
+  if(document.getElementById('tab-analytics').classList.contains('active')) renderAnalytics();
+}
+function timeAgo(ts) {
+  const s=Math.floor((Date.now()-ts)/1000);
+  if(s<60) return s+'s ago';
+  if(s<3600) return Math.floor(s/60)+'m ago';
+  if(s<86400) return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+
+// ═══════════════════════════════════════════════════════
+// SYNC POLLING (every 3s)
+// ═══════════════════════════════════════════════════════
+let syncReady=false;
+let lastHashes={};
+function h(o){return JSON.stringify(o);}
+
+function setSyncStatus(state,msg) {
+  const dot=document.getElementById('sync-dot');
+  dot.className='sync-dot'+(state==='error'?' error':state==='updating'?' updating':'');
+  document.getElementById('sync-msg').textContent=msg;
+}
+
+async function syncPull() {
+  setSyncStatus('updating', 'Loading from Firebase...');
+  try {
+    const [cl,os,phv,clv,act,tle,cle,ose] = await Promise.all([
+      sGet(KEYS.cl), sGet(KEYS.os), sGet(KEYS.phViews), sGet(KEYS.clViews), sGet(KEYS.activity),
+      sGet(KEYS.tlEdits), sGet(KEYS.clEdits), sGet(KEYS.osEdits)
+    ]);
+    sharedCL      = cl  || {};
+    sharedOS      = os  || {};
+    sharedPhViews = phv || {};
+    sharedClViews = clv || {};
+    sharedActivity= act || [];
+    tlEdits       = tle || {};
+    clEdits       = cle || {};
+    osEdits       = ose || {};
+
+    updateClStats();
+    updateOsStats();
+    updateTlStats();
+    updatePhaseViewBadges();
+    buildTimeline('all');
+    renderChecklist('all');
+    renderSupplies('all');
+
+    setSyncStatus('ok', 'Live sync active via Firebase');
+    document.getElementById('sync-last').textContent = 'Loaded ' + new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    syncReady = true;
+  } catch(e) {
+    setSyncStatus('error', 'Firebase error — ' + e.message);
+  }
+}
+
+// With Firebase real-time listeners we only need one initial load
+// then the listeners handle all subsequent updates
+syncPull().then(() => {
+  attachFirebaseListeners();
+  setSyncStatus('ok', 'Live sync active via Firebase');
+});
+
+// ═══════════════════════════════════════════════════════
+// INLINE EDITING HELPERS
+// ═══════════════════════════════════════════════════════
+function stopProp(e){e.stopPropagation();}
+
+// Text field inline edit (owner, due, qty, note)
+function makeEditable(el, currentVal, onSave) {
+  el.classList.add('editable');
+  el.onclick = (e) => {
+    e.stopPropagation();
+    if(el.querySelector('input')) return; // already editing
+    const inp = document.createElement('input');
+    inp.className = 'edit-input';
+    inp.value = currentVal;
+    inp.style.width = Math.max(el.offsetWidth, 80)+'px';
+    el.innerHTML=''; el.appendChild(inp); inp.focus(); inp.select();
+    const save = () => { const v=inp.value.trim(); if(v!==currentVal) onSave(v); el.innerHTML=v||currentVal; };
+    inp.onblur = save;
+    inp.onkeydown = (ev) => { if(ev.key==='Enter'){inp.blur();} if(ev.key==='Escape'){el.innerHTML=currentVal;} };
+  };
+}
+
+// Status pill click → dropdown
+const STATUS_OPTS=['Completed','In Progress','Not Started'];
+function makeStatusEditable(pillEl, currentStatus, onSave) {
+  pillEl.style.cursor='pointer';
+  pillEl.title='Click to change status';
+  pillEl.onclick = (e) => {
+    e.stopPropagation();
+    // close any open dropdowns
+    document.querySelectorAll('.status-dropdown').forEach(d=>d.remove());
+    const wrap = document.createElement('div'); wrap.className='status-wrap'; wrap.style.display='inline-block';
+    const dd = document.createElement('div'); dd.className='status-dropdown';
+    STATUS_OPTS.forEach(s=>{
+      const opt=document.createElement('div');
+      opt.className='status-option '+(s==='Completed'?'s-done':s==='In Progress'?'s-ip':'s-ns');
+      opt.textContent=s;
+      opt.onclick=(ev)=>{ev.stopPropagation();dd.remove();if(s!==currentStatus) onSave(s);};
+      dd.appendChild(opt);
+    });
+    pillEl.parentNode.style.position='relative';
+    pillEl.parentNode.appendChild(dd);
+    setTimeout(()=>document.addEventListener('click',()=>dd.remove(),{once:true}),10);
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+const today=new Date(), goLive=new Date('2026-06-01');
+const daysLeft=Math.max(0,Math.ceil((goLive-today)/864e5));
+document.getElementById('today-lbl').textContent=today.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+document.getElementById('days-chip').textContent=daysLeft+' days to go-live';
+document.getElementById('footer-date').textContent='Updated '+today.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
 
 function switchTab(tab,btn) {
   document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('tab-'+tab).classList.add('active');
   btn.classList.add('active');
+  if(tab==='analytics') renderAnalytics();
 }
 
-// ── TIMELINE ──
-const tasks = [{"phase": "Kickoff & Discovery", "assigned": "Michal Perconte", "name": "Client Kickoff Meeting", "due": "Feb 25, 2026", "status": "In Progress", "note": "", "dueMon": 2}, {"phase": "Kickoff & Discovery", "assigned": "Troy Robinson", "name": "Weekly Implementation Call", "due": "Feb 26, 2026", "status": "Not Started", "note": "Create Weekly Agenda Deck and Send out", "dueMon": 2}, {"phase": "Kickoff & Discovery", "assigned": "Maggie Hemsworth", "name": "Risk Mitigation Meeting", "due": "Feb 27, 2026", "status": "Not Started", "note": "Send risk mitigation plan to KPSF for review", "dueMon": 2}, {"phase": "Kickoff & Discovery", "assigned": "Michal Perconte", "name": "Internal Kickoff Call", "due": "Feb 28, 2026", "status": "In Progress", "note": "", "dueMon": 2}, {"phase": "Kickoff & Discovery", "assigned": "Michal Perconte", "name": "Start Date Established", "due": "Mar 1, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Kickoff & Discovery", "assigned": "Michal Perconte", "name": "MSA Created and Signed", "due": "Mar 2, 2026", "status": "Not Started", "note": "Upload into Snappea account", "dueMon": 3}, {"phase": "Site Survey & Planning", "assigned": "Dining Manager", "name": "Service Parameters", "due": "Mar 3, 2026", "status": "Completed", "note": "Security/badging; Keys; Room access; Parking for resident and Fooda employees", "dueMon": 3}, {"phase": "Site Survey & Planning", "assigned": "Troy Robinson", "name": "Understand Needs by Locations", "due": "Mar 4, 2026", "status": "Completed", "note": "", "dueMon": 3}, {"phase": "Site Survey & Planning", "assigned": "Troy Robinson", "name": "General Information", "due": "Mar 5, 2026", "status": "Completed", "note": "", "dueMon": 3}, {"phase": "Site Survey & Planning", "assigned": "Michal Perconte", "name": "Renderings Created", "due": "Mar 6, 2026", "status": "Not Started", "note": "Work with design team - send to client for review", "dueMon": 3}, {"phase": "Site Survey & Planning", "assigned": "Michal Perconte", "name": "Establish Budget for Decor", "due": "Mar 7, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Site Survey & Planning", "assigned": "Dining Manager", "name": "Electrical/Facility Needs", "due": "Mar 13, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Site Survey & Planning", "assigned": "Dining Manager", "name": "Know Who to Call", "due": "Mar 14, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Staffing & Compliance", "assigned": "Troy Robinson", "name": "Staffing Model Approved", "due": "Mar 8, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Staffing & Compliance", "assigned": "Troy Robinson", "name": "Training Schedule Created", "due": "Mar 9, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Staffing & Compliance", "assigned": "Troy Robinson", "name": "Post Roles", "due": "Mar 10, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Staffing & Compliance", "assigned": "Troy Robinson", "name": "Apply for DOH Permit", "due": "Mar 16, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Staffing & Compliance", "assigned": "Troy Robinson", "name": "COI Requirements", "due": "Mar 17, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Staffing & Compliance", "assigned": "Talent Acquisition", "name": "Recruiting Meeting", "due": "Mar 26, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Staffing & Compliance", "assigned": "Dining Manager", "name": "Interview Goals", "due": "Mar 27, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Staffing & Compliance", "assigned": "Troy Robinson", "name": "Offers Out and Accepted", "due": "Apr 24, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Staffing & Compliance", "assigned": "Troy Robinson", "name": "Background Checks", "due": "Apr 25, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Staffing & Compliance", "assigned": "Implementation Manager", "name": "New Hire Paperwork", "due": "Apr 26, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Branding & Marketing", "assigned": "John KPSF", "name": "Cafe Name and Logo", "due": "Mar 12, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Branding & Marketing", "assigned": "Dining Manager", "name": "Marketing Plan Created", "due": "Mar 22, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Branding & Marketing", "assigned": "John KPSF", "name": "Renderings Approved by Client", "due": "Apr 14, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Branding & Marketing", "assigned": "Marketing Manager", "name": "Resident Menus", "due": "Apr 5, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Branding & Marketing", "assigned": "Maggie Hemsworth", "name": "Order Swag and Opening Treats", "due": "Apr 17, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Branding & Marketing", "assigned": "Marketing Manager", "name": "Mock up Marketing Materials", "due": "May 2, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Branding & Marketing", "assigned": "Dining Manager", "name": "Send Marketing Items to Printer", "due": "May 23, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Vendor & Finance Setup", "assigned": "Troy Robinson", "name": "Delivery Details Established", "due": "Mar 15, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Vendor & Finance Setup", "assigned": "Maggie Hemsworth", "name": "Retail - 11 Dining", "due": "Mar 21, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Vendor & Finance Setup", "assigned": "Troy Robinson", "name": "Meeting with Current Provider", "due": "Mar 23, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Vendor & Finance Setup", "assigned": "Troy Robinson", "name": "Get Sales Tax Certificate", "due": "Apr 9, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Vendor & Finance Setup", "assigned": "Maggie Hemsworth", "name": "Setup Sendgrid Information", "due": "Apr 11, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Vendor & Finance Setup", "assigned": "Maggie Hemsworth", "name": "Invoicing Terms", "due": "May 5, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Vendor & Finance Setup", "assigned": "Troy Robinson", "name": "Finance Meeting", "due": "May 11, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Vendor & Finance Setup", "assigned": "John KPSF", "name": "Trinity Order Finalized", "due": "Jun 3, 2026", "status": "Not Started", "note": "", "dueMon": 6}, {"phase": "Vendor & Finance Setup", "assigned": "Maggie Hemsworth", "name": "Set Up Vendor Accounts", "due": "Jun 4, 2026", "status": "Not Started", "note": "", "dueMon": 6}, {"phase": "Menu & Operations", "assigned": "Dining Manager", "name": "Establish Catering Needs", "due": "Mar 20, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Menu & Operations", "assigned": "Dining Manager", "name": "Menu Tasting for Client", "due": "Mar 29, 2026", "status": "Not Started", "note": "", "dueMon": 3}, {"phase": "Menu & Operations", "assigned": "Troy Robinson", "name": "Snappea Profile and Catering Menu", "due": "Apr 3, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Menu & Operations", "assigned": "Dining Manager", "name": "Menus Finalized", "due": "Apr 7, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Menu & Operations", "assigned": "Dining Manager", "name": "Establish Retail Program", "due": "Apr 21, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Menu & Operations", "assigned": "Dining Manager", "name": "Finalize Orders", "due": "May 12, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Menu & Operations", "assigned": "Dining Manager", "name": "Finalize Menus in Snappea", "due": "May 13, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Space Prep & Equipment", "assigned": "Implementation Manager", "name": "New Manager First Day Prep", "due": "Apr 29, 2026", "status": "Not Started", "note": "", "dueMon": 4}, {"phase": "Space Prep & Equipment", "assigned": "Dining Manager", "name": "Deep Cleaning of Space", "due": "May 1, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Space Prep & Equipment", "assigned": "Troy Robinson", "name": "Installations and Initial Orders", "due": "May 6, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Space Prep & Equipment", "assigned": "Implementation Manager", "name": "Equipment Setup", "due": "May 14, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Space Prep & Equipment", "assigned": "Dining Manager", "name": "Decor", "due": "May 15, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Space Prep & Equipment", "assigned": "Dining Manager", "name": "BOH Safety Program", "due": "Jun 6, 2026", "status": "Not Started", "note": "", "dueMon": 6}, {"phase": "Space Prep & Equipment", "assigned": "Dining Manager", "name": "All Cleaning Supplies in Place", "due": "Jun 7, 2026", "status": "Not Started", "note": "", "dueMon": 6}, {"phase": "Pre-Launch & Go-Live", "assigned": "Maggie Hemsworth", "name": "Create Jotform", "due": "May 17, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Pre-Launch & Go-Live", "assigned": "Implementation Manager", "name": "Catering Splash Page", "due": "May 19, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Pre-Launch & Go-Live", "assigned": "Troy Robinson", "name": "Catering Lunch n Learn", "due": "May 31, 2026", "status": "Not Started", "note": "", "dueMon": 5}, {"phase": "Pre-Launch & Go-Live", "assigned": "Implementation Manager", "name": "Set and Test POS", "due": "Jun 8, 2026", "status": "Not Started", "note": "", "dueMon": 6}, {"phase": "Pre-Launch & Go-Live", "assigned": "Dining Manager", "name": "Staff and Training", "due": "Jun 11, 2026", "status": "Not Started", "note": "", "dueMon": 6}, {"phase": "Pre-Launch & Go-Live", "assigned": "Implementation Manager", "name": "Soft Open", "due": "Jun 13, 2026", "status": "Not Started", "note": "", "dueMon": 6}, {"phase": "Pre-Launch & Go-Live", "assigned": "All Hands", "name": "Launch Day", "due": "Jun 14, 2026", "status": "Not Started", "note": "", "dueMon": 6}, {"phase": "Pre-Launch & Go-Live", "assigned": "Dining Manager", "name": "Days 2-3 Support", "due": "Jun 15, 2026", "status": "Not Started", "note": "", "dueMon": 6}];
-const phases = [...new Set(tasks.map(t=>t.phase))];
-const phaseColors = {'Kickoff & Discovery':'#367ca8','Site Survey & Planning':'#1d4d6e','Staffing & Compliance':'#e69c2a','Branding & Marketing':'#4fa3d4','Vendor & Finance Setup':'#2e7d4f','Menu & Operations':'#7b5ea7','Space Prep & Equipment':'#c0392b','Pre-Launch & Go-Live':'#2e7d4f'};
+// ═══════════════════════════════════════════════════════
+// TIMELINE
+// ═══════════════════════════════════════════════════════
+function sc(s){return s==='Completed'?'Completed':s==='In Progress'?'In Progress':'Not Started';}
+function pCls(s){return s==='Completed'?'p-done':s==='In Progress'?'p-ip':'p-ns';}
+function iCls(s){return s==='Completed'?'ic':s==='In Progress'?'ip':'ins';}
+function iSym(s){return s==='Completed'?'&#10003;':s==='In Progress'?'&#9680;':'&#9675;';}
 
-function sc(s) { return s==='Completed'?'Completed':s==='In Progress'?'In Progress':'Not Started'; }
-function pCls(s) { return s==='Completed'?'p-done':s==='In Progress'?'p-ip':'p-ns'; }
-function iCls(s) { return s==='Completed'?'ic':s==='In Progress'?'ip':'ins'; }
-function iSym(s) { return s==='Completed'?'&#10003;':s==='In Progress'?'&#9680;':'&#9675;'; }
+function updateTlStats() {
+  const t=mergedTasks();
+  const done=t.filter(x=>x.status==='Completed').length;
+  const act=t.filter(x=>x.status==='In Progress').length;
+  const pct=Math.round(done/t.length*100);
+  document.getElementById('tl-pct').textContent=pct+'%';
+  document.getElementById('tl-sub').textContent=done+' of '+t.length+' tasks';
+  document.getElementById('tl-bar').style.width=pct+'%';
+  document.getElementById('tl-done').textContent=done;
+  document.getElementById('tl-active').textContent=act;
+  document.getElementById('days-left').textContent=daysLeft;
+}
+updateTlStats();
 
-const tlDone=tasks.filter(t=>t.status==='Completed').length;
-const tlAct=tasks.filter(t=>t.status==='In Progress').length;
-const tlPct=Math.round(tlDone/tasks.length*100);
-document.getElementById('tl-pct').textContent=tlPct+'%';
-document.getElementById('tl-sub').textContent=tlDone+' of '+tasks.length+' tasks';
-document.getElementById('tl-bar').style.width=tlPct+'%';
-document.getElementById('tl-done').textContent=tlDone;
-document.getElementById('tl-active').textContent=tlAct;
-document.getElementById('days-left').textContent=daysLeft;
+function updatePhaseViewBadges() {
+  phases.forEach((phase,pi)=>{
+    const badge=document.getElementById('badge-ph-'+pi); if(!badge) return;
+    const count=sharedPhViews[phase]||0;
+    badge.textContent=count>0?'👁 '+count:'—';
+    badge.className='phase-views'+(count>=20?' very-hot':count>=5?' hot':'');
+  });
+}
 
 function buildTimeline(filter) {
+  const tasks=mergedTasks();
   const c=document.getElementById('tl-phases'); c.innerHTML='';
-  phases.forEach((phase,pi) => {
+  phases.forEach((phase,pi)=>{
     const pt=tasks.filter(t=>t.phase===phase);
-    const shown=filter==='all'?pt:pt.filter(t=>sc(t.status)===filter);
-    if(!shown.length&&filter!=='all') return;
+    const shown=filter==='all'||filter==='All'?pt:pt.filter(t=>sc(t.status)===filter);
+    if(!shown.length&&filter!=='all'&&filter!=='All') return;
     const pDone=pt.filter(t=>t.status==='Completed').length;
     const pPct=Math.round(pDone/pt.length*100);
     const color=phaseColors[phase]||'#367ca8';
     const isOpen=pi<2;
-    const div=document.createElement('div');
-    div.className='phase-group'; div.style.animationDelay=(pi*0.05)+'s';
+    const views=sharedPhViews[phase]||0;
+    const badgeCls=views>=20?' very-hot':views>=5?' hot':'';
+    const div=document.createElement('div'); div.className='phase-group'; div.style.animationDelay=(pi*.05)+'s';
     div.innerHTML=
-      '<div class="phase-header" style="border-left-color:'+color+'" onclick="toggle(\'pg'+pi+'\')">'+
+      '<div class="phase-header" style="border-left-color:'+color+'" onclick="togglePhase(\'pg'+pi+'\',\''+phase.replace(/'/g,"\\'")+'\')">'+
         '<div class="phase-tag" style="color:'+color+'">Phase '+(pi+1)+'</div>'+
         '<div class="phase-name">'+phase+'</div>'+
         '<div class="phase-pct">'+pDone+'/'+pt.length+'</div>'+
         '<div class="mini-track"><div class="mini-fill" style="width:'+pPct+'%;background:'+color+'"></div></div>'+
+        '<div class="phase-views'+badgeCls+'" id="badge-ph-'+pi+'" title="Times opened">'+(views>0?'👁 '+views:'—')+'</div>'+
         '<div class="ph-toggle '+(isOpen?'open':'')+'" id="phtog-pg'+pi+'">&#9654;</div>'+
       '</div>'+
       '<div class="task-table '+(isOpen?'open':'')+'" id="pg'+pi+'">'+
         '<div class="task-hdr"><div></div><div>Task</div><div>Due Date</div><div>Owner</div><div>Status</div></div>'+
-        shown.map(task => {
+        shown.map(task=>{
+          const gi=BASE_TASKS.findIndex(bt=>bt.phase===task.phase&&bt.name===BASE_TASKS.find(b=>b.name===task.name&&b.phase===task.phase)?.name);
+          const idx=tasks.indexOf(task);
           const s=sc(task.status);
-          return '<div class="task-row">'+
+          return '<div class="task-row" id="trow-'+idx+'">'+
             '<div class="t-icon '+iCls(s)+'">'+iSym(s)+'</div>'+
             '<div><div class="t-name">'+task.name+'</div>'+(task.note?'<div class="t-note">&#8618; '+task.note+'</div>':'')+'</div>'+
-            '<div class="t-date">'+task.due+'</div>'+
-            '<div class="t-owner">'+task.assigned+'</div>'+
-            '<div><span class="pill '+pCls(s)+'">'+s+'</span></div>'+
+            '<div class="t-date editable-date" data-idx="'+idx+'">'+task.due+'</div>'+
+            '<div class="t-owner editable-owner" data-idx="'+idx+'">'+task.assigned+'</div>'+
+            '<div class="editable-status" data-idx="'+idx+'"><span class="pill '+pCls(s)+'">'+s+'</span></div>'+
           '</div>';
         }).join('')+
       '</div>';
     c.appendChild(div);
   });
+
+  // Attach inline editors after render
+  document.querySelectorAll('.editable-date').forEach(el=>{
+    const idx=+el.dataset.idx;
+    makeEditable(el, mergedTasks()[idx].due, async(v)=>{
+      tlEdits={...tlEdits,[idx]:{...tlEdits[idx],due:v}};
+      await sSet(KEYS.tlEdits,tlEdits); await logActivity('edit','Due date changed: '+BASE_TASKS[idx].name+' → '+v);
+      buildTimeline(document.querySelector('#tab-timeline .filter-btn.active')?.textContent||'All');
+    });
+  });
+  document.querySelectorAll('.editable-owner').forEach(el=>{
+    const idx=+el.dataset.idx;
+    makeEditable(el, mergedTasks()[idx].assigned, async(v)=>{
+      tlEdits={...tlEdits,[idx]:{...tlEdits[idx],assigned:v}};
+      await sSet(KEYS.tlEdits,tlEdits); await logActivity('edit','Owner changed: '+BASE_TASKS[idx].name+' → '+v);
+      buildTimeline(document.querySelector('#tab-timeline .filter-btn.active')?.textContent||'All');
+    });
+  });
+  document.querySelectorAll('.editable-status').forEach(el=>{
+    const idx=+el.dataset.idx;
+    const pillEl=el.querySelector('.pill');
+    makeStatusEditable(pillEl, mergedTasks()[idx].status, async(v)=>{
+      tlEdits={...tlEdits,[idx]:{...tlEdits[idx],status:v}};
+      await sSet(KEYS.tlEdits,tlEdits); await logActivity('edit','Status changed: '+BASE_TASKS[idx].name+' → '+v);
+      showToast('Status updated: '+BASE_TASKS[idx].name,'green');
+      buildTimeline(document.querySelector('#tab-timeline .filter-btn.active')?.textContent||'All');
+      updateTlStats();
+    });
+  });
 }
 
-function toggle(id) { document.getElementById(id).classList.toggle('open'); document.getElementById('phtog-'+id).classList.toggle('open'); }
-function tlFilter(f,btn) { document.querySelectorAll('#tab-timeline .filter-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); buildTimeline(f); }
+async function togglePhase(id,phaseName) {
+  const table=document.getElementById(id), tog=document.getElementById('phtog-'+id);
+  const wasOpen=table.classList.contains('open');
+  table.classList.toggle('open'); tog.classList.toggle('open');
+  if(!wasOpen) {
+    const updated={...await sGet(KEYS.phViews)||{},[phaseName]:((sharedPhViews[phaseName]||0)+1)};
+    sharedPhViews=updated; await sSet(KEYS.phViews,updated);
+    await logActivity('view','Opened phase: '+phaseName); updatePhaseViewBadges();
+  }
+}
+function tlFilter(f,btn){document.querySelectorAll('#tab-timeline .filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');buildTimeline(f);}
 buildTimeline('all');
 
 // Gantt
 const gcols=[{l:'Feb 1',m:2,d:1},{l:'Feb 15',m:2,d:15},{l:'Mar 1',m:3,d:1},{l:'Mar 15',m:3,d:15},{l:'Apr 1',m:4,d:1},{l:'Apr 15',m:4,d:15},{l:'May 1',m:5,d:1},{l:'May 15',m:5,d:15},{l:'Jun 1',m:6,d:1},{l:'Jun 15',m:6,d:15}];
-const tm=today.getMonth()+1, td=today.getDate();
+const tm=today.getMonth()+1,td=today.getDate();
 document.getElementById('gantt-hdr').innerHTML='<div class="tl-gh">Phase</div>'+gcols.map(c=>'<div class="tl-gh '+(c.m===tm&&Math.abs(c.d-td)<8?'now':'')+'">'+c.l+'</div>').join('');
 const gb=document.getElementById('gantt-body');
-phases.forEach((phase,pi) => {
-  const pt=tasks.filter(t=>t.phase===phase);
+phases.forEach(phase=>{
+  const pt=BASE_TASKS.filter(t=>t.phase===phase);
   const minM=Math.min(...pt.map(t=>t.dueMon)),maxM=Math.max(...pt.map(t=>t.dueMon));
   const color=phaseColors[phase]||'#367ca8';
   const pDone=pt.filter(t=>t.status==='Completed').length,pAct=pt.filter(t=>t.status==='In Progress').length;
   const bc=pDone===pt.length?'#2e7d4f':pAct>0?'#e69c2a':'#d0dfe9';
   const row=document.createElement('div'); row.className='tl-grow';
   let cells='<div class="tl-glbl" style="border-left:3px solid '+color+'">'+phase+'</div>';
-  gcols.forEach((col,ci) => {
+  gcols.forEach((col,ci)=>{
     const isNow=col.m===tm&&Math.abs(col.d-td)<8;
     const nx=gcols[ci+1];
-    const cs=col.m*100+col.d, ce=nx?(nx.m*100+nx.d):(col.m*100+col.d+15);
-    const ps=minM*100+1, pe=maxM*100+28;
+    const cs=col.m*100+col.d,ce=nx?(nx.m*100+nx.d):(col.m*100+col.d+15);
+    const ps=minM*100+1,pe=maxM*100+28;
     let bar='';
-    if(ps<=ce&&pe>=cs){const lp=ps>cs?'45%':'2px',rp=pe<ce?'45%':'2px'; bar='<div class="tl-bar" style="left:'+lp+';right:'+rp+';background:'+bc+'"></div>';}
+    if(ps<=ce&&pe>=cs){const lp=ps>cs?'45%':'2px',rp=pe<ce?'45%':'2px';bar='<div class="tl-bar" style="left:'+lp+';right:'+rp+';background:'+bc+'"></div>';}
     if(isNow) bar+='<div class="tl-today"></div>';
     cells+='<div class="tl-gc '+(isNow?'now':'')+'">'+bar+'</div>';
   });
   row.innerHTML=cells; gb.appendChild(row);
 });
 
-// ── CHECKLIST ──
-const checklistData = [{"section": "Menu and Specifications", "items": [{"name": "Determine menu and specifications", "owner": "Troy", "due": "May 22"}, {"name": "Ensure Allergen Signs are printed", "owner": "Troy", "due": "May 22"}, {"name": "Allergen Signs Stored in Teams", "owner": "Troy", "due": "May 27"}]}, {"section": "Place Orders", "items": [{"name": "Diversey", "owner": "Dining Manager", "due": "May 27"}, {"name": "Paper Goods - Sysco", "owner": "Dining Manager", "due": "May 27"}, {"name": "Tropical Fruit and Nut", "owner": "Dining Manager", "due": "May 27"}, {"name": "Fresh Point", "owner": "Dining Manager", "due": "May 27"}, {"name": "Sysco", "owner": "Dining Manager", "due": "May 27"}, {"name": "Specialty Items", "owner": "Dining Manager", "due": "May 27"}]}, {"section": "Dock Area / Receiving / Storage", "items": [{"name": "Coolers Labeled By Number", "owner": "Dining Manager", "due": "May 27"}, {"name": "Dry Storage Shelves P-Touched", "owner": "Dining Manager", "due": "May 27"}, {"name": "Build Plan-o-Gram for Walk-in Cooler", "owner": "Dining Manager", "due": "Jun 1"}, {"name": "Build Plan-o-Gram for Dry Storage", "owner": "Dining Manager", "due": "Jun 1"}, {"name": "Build Plan-o-Gram for Freezer", "owner": "Dining Manager", "due": "Jun 1"}, {"name": "Carts Organized in Cooler", "owner": "Dining Manager", "due": "May 27"}, {"name": "Laminated Sheet for Carts in Cooler", "owner": "Dining Manager", "due": "May 27"}, {"name": "Thermometers in Each Cooler", "owner": "Dining Manager", "due": "May 27"}, {"name": "Marshmallows in Each Cooler", "owner": "Dining Manager", "due": "May 27"}, {"name": "Receiving Log", "owner": "Dining Manager", "due": "May 27"}, {"name": "V Log", "owner": "Dining Manager", "due": "May 27"}, {"name": "Ordering Guides", "owner": "Dining Manager", "due": "May 27"}, {"name": "Order Guides Hung", "owner": "Dining Manager", "due": "May 27"}, {"name": "HACCP Monitor Set Up", "owner": "Dining Manager", "due": "May 27"}, {"name": "Ucordian Files in Place", "owner": "Dining Manager", "due": "May 27"}]}, {"section": "Kitchen", "items": [{"name": "Chef Binder: Open Duties, Knife Audit, Closing Duties", "owner": "Dining Manager", "due": "May 27"}, {"name": "Order Guide Complete, Sequenced", "owner": "Dining Manager", "due": "May 27"}, {"name": "Placing Orders, Print Orders", "owner": "Dining Manager", "due": "May 27"}, {"name": "Sequence Inventory", "owner": "Dining Manager", "due": "May 25"}, {"name": "Taking Inventory, Input Inventory", "owner": "Dining Manager", "due": "May 27"}, {"name": "Completed Production Guide", "owner": "Dining Manager", "due": "May 27"}]}, {"section": "Logs and Compliance", "items": [{"name": "Hang Filing System for Logs", "owner": "Dining Manager", "due": "May 27"}, {"name": "Print Copies of Logs - Manilla Folders", "owner": "Dining Manager", "due": "May 27"}, {"name": "Knife Log", "owner": "Dining Manager", "due": "May 27"}, {"name": "Refrigerator Logs", "owner": "Dining Manager", "due": "May 27"}, {"name": "Cooling Log", "owner": "Dining Manager", "due": "May 27"}, {"name": "Freezer Logs", "owner": "Dining Manager", "due": "May 27"}, {"name": "Dish Machine Log", "owner": "Dining Manager", "due": "May 27"}, {"name": "Pot Sanitizer Logs", "owner": "Dining Manager", "due": "May 27"}, {"name": "Pest Sighting Log", "owner": "Dining Manager", "due": "May 27"}, {"name": "Ucordian Filling System", "owner": "Dining Manager", "due": "May 27"}, {"name": "Hang Cold Breakfast TCS Log", "owner": "Dining Manager", "due": "May 27"}, {"name": "Hang Cold Lunch TCS Log", "owner": "Dining Manager", "due": "May 27"}, {"name": "Hang Hot Food Log on Hot Boxes Kitchen", "owner": "Dining Manager", "due": "May 27"}, {"name": "Hang Hot Food Log on Hot Boxes FOH", "owner": "Dining Manager", "due": "May 27"}, {"name": "Hang Cooling Log on Blast Chiller", "owner": "Dining Manager", "due": "May 26"}]}, {"section": "Cleaning", "items": [{"name": "Master Cleaning Lists Completed", "owner": "Dining Manager", "due": "May 27"}, {"name": "Master Cleaning Lists Hung", "owner": "Dining Manager", "due": "May 27"}, {"name": "Master Cleaning List Training", "owner": "Dining Manager", "due": "May 27"}]}, {"section": "Waste Not 2.0", "items": [{"name": "Have Access", "owner": "Dining Manager", "due": "May 27"}, {"name": "Tablet Mounted", "owner": "Dining Manager", "due": "May 27"}, {"name": "Connectivity", "owner": "Dining Manager", "due": "May 27"}, {"name": "Showing in Dashboard", "owner": "Dining Manager", "due": "May 26"}]}, {"section": "Rational Oven", "items": [{"name": "Connected to Phone", "owner": "Chefs", "due": "May 27"}, {"name": "Programs Put in Oven", "owner": "Brad/Chef", "due": "May 27"}]}, {"section": "Dish Area", "items": [{"name": "Installed Soap Dispensers", "owner": "Dining Manager", "due": "May 27"}, {"name": "P-Touch Dish Area", "owner": "Dining Manager", "due": "May 27"}, {"name": "Build Plan-o-Gram for Dish Area", "owner": "Dining Manager", "due": "May 26"}, {"name": "Dishes Ordered - ETA", "owner": "Dining Manager", "due": "May 27"}, {"name": "Dishplates Ordered", "owner": "Dining Manager", "due": "May 27"}, {"name": "Dishracks Ordered", "owner": "Dining Manager", "due": "May 27"}, {"name": "Silverware Racks Ordered", "owner": "Dining Manager", "due": "May 27"}, {"name": "Chemicals Ordered", "owner": "Dining Manager", "due": "May 27"}, {"name": "MSDS Book", "owner": "Dining Manager", "due": "May 27"}, {"name": "Goggles", "owner": "Dining Manager", "due": "May 27"}, {"name": "Faceshield", "owner": "Dining Manager", "due": "May 27"}, {"name": "Vinyl Apron", "owner": "Dining Manager", "due": "May 27"}]}, {"section": "Smallwares", "items": [{"name": "Order Smallwares", "owner": "Troy", "due": "May 27"}, {"name": "Receive Smallwares", "owner": "Troy", "due": "May 27"}, {"name": "Build Plan-o-Grams for Buffet Stations", "owner": "Troy", "due": "May 27"}, {"name": "Build Plan-o-Grams for Hydration Station", "owner": "Troy", "due": "May 27"}, {"name": "Unpack Smallwares", "owner": "Troy", "due": "May 27"}, {"name": "Receive Glassware", "owner": "Troy", "due": "May 27"}, {"name": "Build Plan-o-Grams for Bar", "owner": "Troy", "due": "Jun 1"}]}];
-function clKey(sec,name){ return sec+'||'+name; }
-function loadClState(){ try{ return JSON.parse(localStorage.getItem('kp_cl')||'{}'); }catch(e){ return {}; } }
-function saveClState(s){ try{ localStorage.setItem('kp_cl',JSON.stringify(s)); }catch(e){} }
-let clState = loadClState();
+// ═══════════════════════════════════════════════════════
+// CHECKLIST
+// ═══════════════════════════════════════════════════════
+function clKey(sec,name){return sec+'||'+name;}
 
 function updateClStats() {
-  const all=checklistData.flatMap(s=>s.items.map(i=>clKey(s.section,i.name)));
-  const done=all.filter(k=>clState[k]).length;
+  const cl=mergedChecklist();
+  const all=cl.flatMap(s=>s.items.map(i=>clKey(s.section,i.name)));
+  const done=all.filter(k=>sharedCL[k]).length;
   document.getElementById('cl-total').textContent=all.length;
   document.getElementById('cl-done').textContent=done;
   document.getElementById('cl-pend').textContent=all.length-done;
 }
 
 function renderChecklist(filter) {
+  const cl=mergedChecklist();
   const c=document.getElementById('cl-sections'); c.innerHTML='';
-  checklistData.forEach((sec,si) => {
-    const shown=filter==='all'?sec.items:filter==='Complete'?sec.items.filter(i=>clState[clKey(sec.section,i.name)]):sec.items.filter(i=>!clState[clKey(sec.section,i.name)]);
+  cl.forEach((sec,si)=>{
+    const shown=filter==='all'?sec.items:filter==='Complete'?sec.items.filter(i=>sharedCL[clKey(sec.section,i.name)]):sec.items.filter(i=>!sharedCL[clKey(sec.section,i.name)]);
     if(!shown.length) return;
-    const doneC=sec.items.filter(i=>clState[clKey(sec.section,i.name)]).length;
+    const doneC=sec.items.filter(i=>sharedCL[clKey(sec.section,i.name)]).length;
     const pct=Math.round(doneC/sec.items.length*100);
     const isOpen=si<2;
-    const div=document.createElement('div'); div.className='cl-sec'; div.style.animationDelay=(si*0.04)+'s';
+    const div=document.createElement('div'); div.className='cl-sec'; div.style.animationDelay=(si*.04)+'s';
     div.innerHTML=
-      '<div class="cl-shdr" onclick="clToggle(\'cls'+si+'\')">'+
+      '<div class="cl-shdr" onclick="clToggle(\'cls'+si+'\',\''+sec.section.replace(/'/g,"\\'")+'\')">'+
         '<div class="cl-sname">'+sec.section+'</div>'+
         '<div class="cl-scnt">'+doneC+'/'+sec.items.length+' complete</div>'+
         '<div class="cl-stk"><div class="cl-sfill" style="width:'+pct+'%"></div></div>'+
@@ -394,64 +847,177 @@ function renderChecklist(filter) {
       '</div>'+
       '<div class="cl-body '+(isOpen?'open':'')+'" id="cls'+si+'">'+
         '<div class="cl-ihdr"><div></div><div>Item</div><div>Owner</div><div>Due</div><div>Status</div></div>'+
-        shown.map(item => {
+        shown.map(item=>{
+          const ii=BASE_CHECKLIST[si].items.findIndex(b=>b.name===item.name)||shown.indexOf(item);
           const k=clKey(sec.section,item.name);
-          const chk=!!clState[k];
+          const chk=!!sharedCL[k];
           const esc=sec.section.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
           const enm=item.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-          return '<div class="cl-item" onclick="clToggleItem(\''+esc+'\',\''+enm+'\')">'+
-            '<div class="cl-cb '+(chk?'chk':'')+'">'+(chk?'&#10003;':'')+'</div>'+
+          return '<div class="cl-item" id="cli-'+si+'_'+ii+'">'+
+            '<div class="cl-cb '+(chk?'chk':'')+'" onclick="clToggleItem(event,\''+esc+'\',\''+enm+'\')">'+(chk?'&#10003;':'')+'</div>'+
             '<div class="cl-iname '+(chk?'done':'')+'">'+item.name+'</div>'+
-            '<div class="cl-iown">'+item.owner+'</div>'+
-            '<div class="cl-idue">'+item.due+'</div>'+
+            '<div class="cl-iown cl-edit-owner" data-si="'+si+'" data-ii="'+ii+'">'+item.owner+'</div>'+
+            '<div class="cl-idue cl-edit-due" data-si="'+si+'" data-ii="'+ii+'">'+item.due+'</div>'+
             '<div><span class="pill '+(chk?'p-done':'p-ns')+'">'+(chk?'Complete':'Pending')+'</span></div>'+
           '</div>';
         }).join('')+
       '</div>';
     c.appendChild(div);
   });
-}
 
-function clToggle(id){ document.getElementById(id).classList.toggle('open'); document.getElementById('cltog-'+id).classList.toggle('open'); }
-function clToggleItem(sec,name){ const k=clKey(sec,name); clState[k]=!clState[k]; saveClState(clState); updateClStats(); renderChecklist(document.querySelector('#tab-checklist .filter-btn.active')?.dataset?.filter||'all'); }
-function clFilter(f,btn){ document.querySelectorAll('#tab-checklist .filter-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); btn.dataset.filter=f; renderChecklist(f); }
-updateClStats(); renderChecklist('all');
-
-// ── OFFICE SUPPLIES ──
-const suppliesData = [{"name": "Metal Filing Cabinet - 4 Drawer", "qty": "1", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Metal Filing Cabinet - 2 Drawer", "qty": "1", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Files to Fill Drawers", "qty": "50", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Plastic Files to Hang Papers", "qty": "25", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Page Protectors", "qty": "300", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "3 inch Binders", "qty": "10", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Laminator", "qty": "1", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Laminating Covers", "qty": "2 pkg", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "P-Touch Machine", "qty": "1", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "P-Touch Tape - White", "qty": "8", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Clipboards", "qty": "25", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Hooks to Hang Clipboards", "qty": "30", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Ucordians - Dated", "qty": "12", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Manilla Folders", "qty": "200", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Extension Cords - 30 ft", "qty": "2", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Power Strips", "qty": "2", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Printer", "qty": "2", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}, {"name": "Desks", "qty": "TBD", "owner": "Ron/Griffin", "due": "Aug 14, 2023"}];
-function loadOsState(){ try{ return JSON.parse(localStorage.getItem('kp_os')||'{}'); }catch(e){ return {}; } }
-function saveOsState(s){ try{ localStorage.setItem('kp_os',JSON.stringify(s)); }catch(e){} }
-let osState = loadOsState();
-
-function updateOsStats(){
-  const done=suppliesData.filter(i=>osState[i.name]).length;
-  document.getElementById('os-total').textContent=suppliesData.length;
-  document.getElementById('os-done').textContent=done;
-  document.getElementById('os-pend').textContent=suppliesData.length-done;
-}
-
-function renderSupplies(filter){
-  const c=document.getElementById('os-body'); c.innerHTML='';
-  const shown=filter==='all'?suppliesData:filter==='Ordered'?suppliesData.filter(i=>osState[i.name]):suppliesData.filter(i=>!osState[i.name]);
-  shown.forEach(item => {
-    const ordered=!!osState[item.name];
-    const row=document.createElement('div'); row.className='os-row';
-    row.innerHTML=
-      '<div class="os-nm">'+
-        '<div class="cl-cb '+(ordered?'chk':'')+'">'+(ordered?'&#10003;':'')+'</div>'+
-        '<span style="'+(ordered?'text-decoration:line-through;color:var(--muted)':'')+'">'+item.name+'</span>'+
-      '</div>'+
-      '<div class="os-qty">'+item.qty+'</div>'+
-      '<div class="os-own">'+item.owner+'</div>'+
-      '<div class="os-due">'+item.due+'</div>'+
-      '<div><span class="pill '+(ordered?'p-done':'p-ns')+'">'+(ordered?'Ordered':'Pending')+'</span></div>';
-    row.onclick=()=>{ osState[item.name]=!osState[item.name]; saveOsState(osState); updateOsStats(); renderSupplies(document.querySelector('#tab-supplies .filter-btn.active')?.textContent?.trim()||'All'); };
-    c.appendChild(row);
+  // Attach checklist inline editors
+  document.querySelectorAll('.cl-edit-owner').forEach(el=>{
+    const si=+el.dataset.si, ii=+el.dataset.ii;
+    const cur=mergedChecklist()[si]?.items[ii]?.owner||'';
+    makeEditable(el,cur,async(v)=>{
+      clEdits={...clEdits,[si+'_'+ii]:{...clEdits[si+'_'+ii],owner:v}};
+      await sSet(KEYS.clEdits,clEdits);
+      await logActivity('edit','Checklist owner changed: '+BASE_CHECKLIST[si].items[ii]?.name+' → '+v);
+      renderChecklist(filter);
+    });
+  });
+  document.querySelectorAll('.cl-edit-due').forEach(el=>{
+    const si=+el.dataset.si, ii=+el.dataset.ii;
+    const cur=mergedChecklist()[si]?.items[ii]?.due||'';
+    makeEditable(el,cur,async(v)=>{
+      clEdits={...clEdits,[si+'_'+ii]:{...clEdits[si+'_'+ii],due:v}};
+      await sSet(KEYS.clEdits,clEdits);
+      await logActivity('edit','Checklist due date changed: '+BASE_CHECKLIST[si].items[ii]?.name+' → '+v);
+      renderChecklist(filter);
+    });
   });
 }
 
-function osFilter(f,btn){ document.querySelectorAll('#tab-supplies .filter-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderSupplies(f); }
+async function clToggle(id,secName) {
+  document.getElementById(id).classList.toggle('open');
+  document.getElementById('cltog-'+id).classList.toggle('open');
+  if(document.getElementById(id).classList.contains('open')) {
+    const updated={...(await sGet(KEYS.clViews)||{}),[secName]:((sharedClViews[secName]||0)+1)};
+    sharedClViews=updated; await sSet(KEYS.clViews,updated);
+    await logActivity('view','Opened checklist: '+secName);
+  }
+}
+async function clToggleItem(e,sec,name) {
+  e.stopPropagation();
+  const k=clKey(sec,name), newVal=!sharedCL[k];
+  sharedCL={...sharedCL,[k]:newVal};
+  await sSet(KEYS.cl,sharedCL);
+  await logActivity(newVal?'check':'uncheck',(newVal?'Checked':'Unchecked')+': '+name);
+  updateClStats();
+  renderChecklist(document.querySelector('#tab-checklist .filter-btn.active')?.dataset?.filter||'all');
+}
+function clFilter(f,btn){document.querySelectorAll('#tab-checklist .filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');btn.dataset.filter=f;renderChecklist(f);}
+updateClStats(); renderChecklist('all');
+
+// ═══════════════════════════════════════════════════════
+// OFFICE SUPPLIES
+// ═══════════════════════════════════════════════════════
+function updateOsStats(){
+  const sup=mergedSupplies();
+  const done=sup.filter(i=>sharedOS[i.name]||sharedOS[BASE_SUPPLIES[sup.indexOf(i)]?.name]).length;
+  document.getElementById('os-total').textContent=sup.length;
+  document.getElementById('os-done').textContent=done;
+  document.getElementById('os-pend').textContent=sup.length-done;
+}
+
+let currentOsFilter='all';
+function renderSupplies(filter) {
+  currentOsFilter=typeof filter==='string'?filter:'all';
+  const sup=mergedSupplies();
+  const c=document.getElementById('os-body'); c.innerHTML='';
+  const shown=currentOsFilter==='all'?sup:currentOsFilter==='Ordered'?sup.filter((_,i)=>sharedOS[BASE_SUPPLIES[i].name]):sup.filter((_,i)=>!sharedOS[BASE_SUPPLIES[i].name]);
+
+  shown.forEach((item,rowIdx)=>{
+    const baseIdx=BASE_SUPPLIES.findIndex(b=>b.name===BASE_SUPPLIES[sup.indexOf(item)]?.name)||sup.indexOf(item);
+    const idx=sup.indexOf(item);
+    const ordered=!!sharedOS[BASE_SUPPLIES[idx]?.name||item.name];
+    const row=document.createElement('div'); row.className='os-row'; row.id='osrow-'+idx;
+    row.innerHTML=
+      '<div class="os-nm">'+
+        '<div class="os-cb '+(ordered?'chk':'')+'" id="oscb-'+idx+'">'+(ordered?'&#10003;':'')+'</div>'+
+        '<span class="os-edit-name" data-idx="'+idx+'" style="'+(ordered?'text-decoration:line-through;color:var(--muted)':'')+'">'+item.name+'</span>'+
+      '</div>'+
+      '<div class="os-qty os-edit-qty" data-idx="'+idx+'">'+item.qty+'</div>'+
+      '<div class="os-own os-edit-owner" data-idx="'+idx+'">'+item.owner+'</div>'+
+      '<div class="os-due os-edit-due" data-idx="'+idx+'">'+item.due+'</div>'+
+      '<div><span class="pill '+(ordered?'p-done':'p-ns')+'">'+(ordered?'Ordered':'Pending')+'</span></div>';
+
+    // Checkbox toggle
+    row.querySelector('.os-cb').onclick = async(e) => {
+      e.stopPropagation();
+      const baseName=BASE_SUPPLIES[idx]?.name||item.name;
+      const newVal=!sharedOS[baseName];
+      sharedOS={...sharedOS,[baseName]:newVal};
+      await sSet(KEYS.os,sharedOS);
+      await logActivity('supply',(newVal?'Ordered: ':'Pending: ')+baseName);
+      updateOsStats(); renderSupplies(currentOsFilter);
+    };
+
+    c.appendChild(row);
+
+    // Editable fields
+    const fields=[
+      ['.os-edit-name','name'],
+      ['.os-edit-qty','qty'],
+      ['.os-edit-owner','owner'],
+      ['.os-edit-due','due'],
+    ];
+    fields.forEach(([sel,field])=>{
+      const el=row.querySelector(sel); if(!el) return;
+      makeEditable(el, item[field], async(v)=>{
+        osEdits={...osEdits,[idx]:{...osEdits[idx],[field]:v}};
+        await sSet(KEYS.osEdits,osEdits);
+        await logActivity('edit','Supply '+field+' changed: '+(item.name)+' → '+v);
+        renderSupplies(currentOsFilter);
+      });
+    });
+  });
+}
+
+function osFilter(f,btn){document.querySelectorAll('#tab-supplies .filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderSupplies(f);}
 updateOsStats(); renderSupplies('all');
+
+// ═══════════════════════════════════════════════════════
+// ANALYTICS
+// ═══════════════════════════════════════════════════════
+function renderAnalytics() {
+  const totalPhViews=Object.values(sharedPhViews).reduce((a,b)=>a+b,0);
+  const totalActions=sharedActivity.filter(a=>a.type!=='view').length;
+  const topPhase=Object.entries(sharedPhViews).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('an-total-views').textContent=totalPhViews;
+  document.getElementById('an-total-actions').textContent=totalActions;
+  document.getElementById('an-most-viewed').textContent=topPhase?topPhase[0].split(' ')[0]:'—';
+
+  const phBars=document.getElementById('an-phase-bars');
+  const phEntries=phases.map(p=>({label:p,count:sharedPhViews[p]||0})).sort((a,b)=>b.count-a.count);
+  const maxPh=Math.max(...phEntries.map(e=>e.count),1);
+  phBars.innerHTML=phEntries.some(e=>e.count>0)?phEntries.map((e,i)=>
+    '<div class="bar-row '+(i===0?'top-1':i===1?'top-2':i===2?'top-3':'')+'">'+
+      '<div class="bar-label">'+e.label+'</div>'+
+      '<div class="bar-track"><div class="bar-fill" style="width:'+Math.round(e.count/maxPh*100)+'%"></div></div>'+
+      '<div class="bar-count">'+e.count+'</div>'+
+    '</div>').join(''):'<div class="empty-state"><div class="empty-icon">👁</div>Click phases to track engagement</div>';
+
+  const clBars=document.getElementById('an-cl-bars');
+  const cl=mergedChecklist();
+  const clEntries=cl.map(s=>({label:s.section,count:sharedClViews[s.section]||0})).sort((a,b)=>b.count-a.count);
+  const maxCl=Math.max(...clEntries.map(e=>e.count),1);
+  clBars.innerHTML=clEntries.some(e=>e.count>0)?clEntries.map((e,i)=>
+    '<div class="bar-row '+(i===0?'top-1':i===1?'top-2':i===2?'top-3':'')+'">'+
+      '<div class="bar-label">'+e.label+'</div>'+
+      '<div class="bar-track"><div class="bar-fill" style="width:'+Math.round(e.count/maxCl*100)+'%"></div></div>'+
+      '<div class="bar-count">'+e.count+'</div>'+
+    '</div>').join(''):'<div class="empty-state"><div class="empty-icon">✅</div>No checklist views yet</div>';
+
+  const feed=document.getElementById('an-activity');
+  const dotMap={view:'view',check:'check',uncheck:'uncheck',supply:'supply',edit:'edit'};
+  feed.innerHTML=sharedActivity.length?sharedActivity.slice(0,30).map(a=>
+    '<div class="activity-item">'+
+      '<div class="activity-dot '+(dotMap[a.type]||'view')+'"></div>'+
+      '<div class="activity-text">'+a.label+'</div>'+
+      '<div class="activity-time">'+timeAgo(a.ts)+'</div>'+
+    '</div>').join(''):'<div class="empty-state"><div class="empty-icon">📡</div>Waiting for activity...</div>';
+}
 </script>
 </body>
 </html>
